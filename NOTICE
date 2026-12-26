@@ -1,0 +1,117 @@
+Famelack TV (Unofficial) — Third-Party Notices
+================================================
+
+This project is unofficial and is not affiliated with, sponsored by, or
+endorsed by Famelack LLC, Samsung, or any third-party service mentioned below.
+The project's own code is licensed under the GNU General Public License v3.0
+(GPL-3.0-only); see LICENSE.
+
+--------------------------------------------------------------------------------
+1. Famelack public dataset
+--------------------------------------------------------------------------------
+
+Portions of the data used to generate the auxiliary maps (js/quality.js,
+js/logos.js, js/logos-radio.js, and js/radio-meta.js) are derived from the
+Famelack public dataset:
+
+  https://github.com/famelack/famelack-data
+
+  Copyright (c) 2026 Famelack LLC
+
+  MIT License
+
+  Permission is hereby granted, free of charge, to any person obtaining a copy
+  of this software and associated documentation files (the "Software"), to deal
+  in the Software without restriction, including without limitation the rights
+  to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+  copies of the Software, and to permit persons to whom the Software is
+  furnished to do so, subject to the following conditions:
+
+  The above copyright notice and this permission notice shall be included in all
+  copies or substantial portions of the Software.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+  LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+  SOFTWARE.
+
+Attribution: "Data sourced from Famelack (famelack.com)".
+
+The MIT License applies to the dataset to the extent Famelack LLC holds the
+necessary rights. It does not grant rights to third-party streams, broadcasts,
+trademarks, or other externally owned content referenced by the dataset.
+Famelack's own website states that the official Famelack app is the Android app
+available on Google Play and that Famelack does not host or restream the
+underlying media.
+
+--------------------------------------------------------------------------------
+2. iptv-org
+--------------------------------------------------------------------------------
+
+TV stream metadata used to build quality.js/logos.js is derived from public
+iptv-org data:
+
+  https://github.com/iptv-org/iptv
+  https://github.com/iptv-org/api
+
+The iptv-org repositories are released under the Unlicense (public domain):
+
+  This is free and unencumbered software released into the public domain.
+
+  Anyone is free to copy, modify, publish, use, compile, sell, or distribute
+  this software, either in source code form or as a compiled binary, for any
+  purpose, commercial or non-commercial, and by any means.
+
+  In jurisdictions that recognize copyright laws, the author or authors of
+  this software dedicate any and all copyright interest in the software to the
+  public domain. We make this dedication for the benefit of the public at large
+  and to the detriment of our heirs and successors. We intend this dedication
+  to be an overt act of relinquishment in perpetuity of all present and future
+  rights to this software under copyright law.
+
+  THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+  IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+  FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+  AUTHORS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN
+  ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION
+  WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
+
+  For more information, please refer to <http://unlicense.org/>.
+
+--------------------------------------------------------------------------------
+3. Radio Browser
+--------------------------------------------------------------------------------
+
+Radio bitrate, codec, and favicon metadata used in js/radio-meta.js and
+js/logos-radio.js comes from the Radio Browser community database:
+
+  https://www.radio-browser.info/
+  https://api.radio-browser.info/
+
+Per radio-browser.info, the collected station data (names, tags, stream links,
+homepages, language, country, state) is placed in the public domain. The Radio
+Browser server software is open source under its own license; this project
+only uses the public data and does not include Radio Browser server code.
+
+--------------------------------------------------------------------------------
+4. Other services and trademarks (not bundled)
+--------------------------------------------------------------------------------
+
+The app can connect at runtime to third-party services, including:
+  - Famelack public catalog: https://famelack.com / https://data.famelack.com
+  - Public Invidious and Piped instances for YouTube channel resolution
+  - YouTube embedded player (youtube-nocookie.com) when the optional helper is used
+  - flagcdn.com for flags
+  - Original logo/favicon hosts listed in the generated maps
+
+These services are not bundled with the project and remain governed by their
+own terms and privacy policies. "Famelack", "Samsung", "YouTube", "Google Play",
+and other names and marks are trademarks of their respective owners. Their use
+here is solely for identification and attribution; no endorsement or
+affiliation is implied.
+
+The official Famelack app is the Android application published by Famelack LLC
+on Google Play. This project is an independent, unofficial client.

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <title>Famelack TV - Player YouTube</title>
+  <style>
+    html, body { margin: 0; padding: 0; width: 100%; height: 100%; background: #000; overflow: hidden; }
+    iframe { position: fixed; top: 0; left: 0; width: 100%; height: 100%; border: 0; background: #000; }
+    .erro { color: #fff; font: 22px/1.4 Arial, sans-serif; padding: 40px; }
+  </style>
+</head>
+<body>
+<script>
+/*
+ * Pagina auxiliar do Famelack TV.
+ *
+ * Por que existe: o app Tizen roda a partir de file:// e o player incorporado do YouTube
+ * recusa embeds sem um Referer HTTP valido (erro 153). Esta pagina e servida por uma origem
+ * https real, entao o iframe do YouTube recebe Referer/origin corretos e toca normalmente.
+ *
+ * Uso:  https://<seu-endereco>/.../index.html?v=<VIDEO_ID>&autoplay=1&hl=pt-BR
+ * Comandos do app (postMessage): { fl: 'yt', func: 'playVideo' | 'pauseVideo' }
+ */
+(function () {
+  'use strict';
+
+  var params;
+  try { params = new URLSearchParams(window.location.search); } catch (e) { params = null; }
+  var v = String((params && (params.get('v') || params.get('id'))) || '').trim();
+
+  if (!/^[A-Za-z0-9_-]{6,20}$/.test(v)) {
+    document.body.innerHTML = '<div class="erro">Video invalido. Use ?v=ID_DO_VIDEO na URL.</div>';
+    return;
+  }
+
+  var origin = window.location.origin;
+  var query = [
+    'autoplay=' + (params.get('autoplay') === '0' ? '0' : '1'),
+    'rel=0',
+    'playsinline=1',
+    'enablejsapi=1',
+    'iv_load_policy=3',
+    'fs=0',
+    'hl=' + encodeURIComponent(params.get('hl') || 'pt-BR'),
+    'origin=' + encodeURIComponent(origin),
+    'widget_referrer=' + encodeURIComponent(origin)
+  ].join('&');
+
+  var iframe = document.createElement('iframe');
+  iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(v) + '?' + query;
+  iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+  iframe.setAttribute('allow', 'autoplay; encrypted-media; picture-in-picture; fullscreen');
+  iframe.setAttribute('allowfullscreen', '');
+  iframe.setAttribute('frameborder', '0');
+  iframe.setAttribute('title', 'YouTube');
+  document.body.appendChild(iframe);
+
+  // O app pai envia comandos pelo postMessage; repassamos para o player do YouTube.
+  window.addEventListener('message', function (ev) {
+    var d = ev.data;
+    if (typeof d === 'string') {
+      try { d = JSON.parse(d); } catch (e) { return; }
+    }
+    if (!d || d.fl !== 'yt' || !iframe.contentWindow) return;
+    var map = {
+      play: 'playVideo', pause: 'pauseVideo',
+      playVideo: 'playVideo', pauseVideo: 'pauseVideo',
+      mute: 'mute', unMute: 'unMute', stop: 'stopVideo'
+    };
+    var fn = map[d.func];
+    if (!fn) return;
+    iframe.contentWindow.postMessage(JSON.stringify({ event: 'command', func: fn, args: [] }), '*');
+  }, false);
+})();
+</script>
+</body>
+</html>

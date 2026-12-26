@@ -1,0 +1,35 @@
+# Dependencias e artefatos de build
+node_modules/
+dist/
+*.wgt
+*.tpk
+*.zip
+*.log
+
+# Certificados, chaves e segredos (nunca commitar)
+*.p12
+*.pem
+*.key
+*.cer
+*.crt
+*.pfx
+*.keystore
+author-signature.xml
+signature*.xml
+.env
+.env.*
+
+# Sistema operacional e editores
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# Capturas geradas pelo smoke test (o README usa docs/screenshots/)
+tools/shots/
+
+# Cache local das ferramentas
+.cache/

@@ -1,0 +1,59 @@
+name: Release
+
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Check tag matches config.xml version
+        shell: bash
+        run: |
+          set -euo pipefail
+          TAG="${GITHUB_REF_NAME#v}"
+          VER="$(tr '\n' ' ' < config.xml | sed -n 's/.*<widget[^>]*version="\([^"]*\)".*/\1/p' | head -n1)"
+          echo "Tag: ${GITHUB_REF_NAME} | config.xml: ${VER}"
+          if [ -z "$VER" ] || [ "$TAG" != "$VER" ]; then
+            echo "::error::Tag ${GITHUB_REF_NAME} does not match config.xml version ${VER}"
+            exit 1
+          fi
+
+      - name: Build WGT
+        run: node tools/build-wgt.mjs
+
+      - name: Create GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          SHA="$(sha256sum dist/FamelackTV.wgt | awk '{print $1}')"
+          MD5="$(md5sum dist/FamelackTV.wgt | awk '{print $1}')"
+          cat > release-notes.md <<EOF
+          Unofficial Famelack TV client for Samsung Tizen.
+
+          - Asset: \`FamelackTV.wgt\` (unsigned; Apps2Samsung signs it for your TV using your own Samsung certificate).
+          - Version: \`${GITHUB_REF_NAME}\`
+          - SHA-256: \`${SHA}\`
+          - MD5: \`${MD5}\`
+
+          Tested only on a Samsung Q70D running Tizen 9. May or may not work on other TV models and firmware versions.
+          Availability of channels and streams is the responsibility of Famelack and the originating servers.
+          EOF
+          gh release create "${GITHUB_REF_NAME}" dist/FamelackTV.wgt \
+            --title "Famelack TV ${GITHUB_REF_NAME}" \
+            --notes-file release-notes.md
