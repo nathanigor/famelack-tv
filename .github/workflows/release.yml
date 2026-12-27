@@ -41,6 +41,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          TAG="${GITHUB_REF_NAME#v}"
           SHA="$(sha256sum dist/FamelackTV.wgt | awk '{print $1}')"
           MD5="$(md5sum dist/FamelackTV.wgt | awk '{print $1}')"
           cat > release-notes.md <<EOF
@@ -54,6 +55,17 @@ jobs:
           Tested only on a Samsung Q70D running Tizen 9. May or may not work on other TV models and firmware versions.
           Availability of channels and streams is the responsibility of Famelack and the originating servers.
           EOF
+          if [ -f CHANGELOG.md ]; then
+            awk -v ver="$TAG" '
+              $0 ~ "^## \\[" ver "\\]" { p = 1; print; next }
+              p && /^## \[/ { exit }
+              p { print }
+            ' CHANGELOG.md > changelog-section.md
+            if [ -s changelog-section.md ]; then
+              printf '\n' >> release-notes.md
+              cat changelog-section.md >> release-notes.md
+            fi
+          fi
           gh release create "${GITHUB_REF_NAME}" dist/FamelackTV.wgt \
             --title "Famelack TV ${GITHUB_REF_NAME}" \
             --notes-file release-notes.md

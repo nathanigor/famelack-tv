@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <widget xmlns="http://www.w3.org/ns/widgets" xmlns:tizen="http://tizen.org/ns/widgets"
-        id="http://famelack-tv.local/app" version="1.12.0" viewmodes="maximized">
+        id="http://famelack-tv.local/app" version="1.13.0" viewmodes="maximized">
     <name>Famelack TV</name>
-    <description>Cliente não oficial para TV ao vivo e rádios do Famelack, com navegação para controle remoto.</description>
+    <description>Unofficial client for live TV and radio from Famelack, with remote-control navigation. English, Portuguese, and Spanish.</description>
     <icon src="icon.png"/>
     <content src="index.html"/>
     <feature name="http://tizen.org/feature/screen.size.all"/>

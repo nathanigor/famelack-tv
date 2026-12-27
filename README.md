@@ -19,6 +19,7 @@ App Tizen Web (`.wgt`) para assistir aos canais de TV ao vivo e rádios do [Fame
 - **TV ao vivo:** canais do catálogo público do Famelack, organizados por categoria e país, com busca por nome.
 - **Rádio:** estações do catálogo público do Famelack, com filtros por bitrate e ordenação.
 - **Navegação para TV:** foco espacial próprio (D-pad), rolagem em blocos, retorno com histórico e foco restaurado.
+- **Idiomas:** interface em **inglês (padrão)**, **português** e **espanhol**, com a opção **Idioma do app** como a primeira em Ajustes; a troca vale na hora, fica salva e também traduz categorias, nomes de países, idiomas de faixa, diagnóstico e mensagens do player. Os códigos de país aparecem com **3 letras** (ISO 3166-1 alpha-3, ex.: `BRA`) para não se confundirem com os códigos de idioma.
 - **Player:** vídeo de TV no AVPlay (decodificação por hardware) com fallback HTML5; rádio em `<audio>` HTML5 ou AVPlay; troca de fonte, reconexão automática, watchdog e fallback entre fontes.
 - **Fontes e qualidade:** painel de fontes para trocar de URL na hora, qualidade real da transmissão no rodapé e no diagnóstico, filtros `1080p+`/`720p+` e ordenação por qualidade ou A–Z.
 - **Áudio e legendas:** seleção de faixas de áudio e legendas nativas do AVPlay quando o stream oferece; as ações só aparecem quando há mais de uma faixa de áudio ou faixas `TEXT`.
@@ -77,7 +78,7 @@ node tools/make-icon.mjs      # refaz icon.png
 
 O smoke test abre o app em 1920×1080 com mocks de `tizen`, `webapis.avplay` e `Audio` e cobre navegação D-pad, carregamento sob demanda, player, fontes, áudio/legendas, diagnóstico, conexão e persistência.
 
-**Releases:** ao enviar uma tag `vX.Y.Z` que corresponda à versão do `config.xml`, o workflow em `.github/workflows/release.yml` gera o WGT e cria a GitHub Release com um único asset, `FamelackTV.wgt` (sem assinatura), além de SHA-256 e MD5 nas notas.
+**Releases:** ao enviar uma tag `vX.Y.Z` que corresponda à versão do `config.xml`, o workflow em `.github/workflows/release.yml` gera o WGT e cria a GitHub Release com um único asset, `FamelackTV.wgt` (sem assinatura), além de SHA-256, MD5 e a seção correspondente do [CHANGELOG.md](CHANGELOG.md) nas notas.
 
 ### Estrutura
 
@@ -86,7 +87,8 @@ config.xml              manifesto Tizen (versão, privilégios, perfil tv-samsun
 index.html              shell da interface (sidebar, topbar, player, diálogos)
 css/app.css             estilos da interface
 js/config.js            configuração de fábrica (resolvedor YouTube/helper)
-js/settings.js          preferências, perfis de conexão e timer de sono
+js/i18n.js              textos e formatos em inglês (padrão), português e espanhol
+js/settings.js          preferências, perfis de conexão, idioma e timer de sono
 js/api.js               leitura/normalização dos catálogos públicos do Famelack
 js/store.js             favoritos, histórico, última fonte e saúde das fontes
 js/nav.js               navegação espacial por controle remoto
@@ -101,6 +103,7 @@ helper/index.html       helper opcional de iframe para YouTube
 helper/README.md        como publicar o helper opcional
 tools/                  scripts de build, mapas, ícone e smoke test
 docs/screenshots/       capturas de tela usadas no README
+CHANGELOG.md            histórico de versões (também usado nas notas da release)
 ```
 
 ### Controles
@@ -171,6 +174,7 @@ Tizen Web app (`.wgt`) for watching live TV channels and radio stations from [Fa
 - **Live TV:** channels from Famelack's public catalog, organized by category and country, with name search.
 - **Radio:** stations from Famelack's public catalog, with bitrate filters and sorting.
 - **TV-friendly navigation:** custom spatial focus (D-pad), chunked scrolling, back history, and restored focus.
+- **Languages:** interface in **English (default)**, **Portuguese**, and **Spanish**, with the **App language** option as the first row in Settings; switching applies immediately, is saved, and also localizes categories, country names, audio-track languages, diagnostics, and player messages. Country codes are shown with **3 letters** (ISO 3166-1 alpha-3, e.g. `BRA`) so they are not confused with language codes.
 - **Player:** TV video through AVPlay (hardware decoding) with HTML5 fallback; radio through HTML5 `<audio>` or AVPlay; source switching, automatic reconnection, watchdog, and source fallback.
 - **Sources and quality:** source panel for switching URLs on the fly, real stream quality in the footer and diagnostics, `1080p+`/`720p+` filters, and sorting by quality or A–Z.
 - **Audio and subtitles:** native AVPlay audio-track and subtitle selection when the stream provides them; actions only appear when there is more than one audio track or at least one `TEXT` track.
@@ -229,7 +233,7 @@ node tools/make-icon.mjs      # rebuilds icon.png
 
 The smoke test opens the app at 1920×1080 with mocks for `tizen`, `webapis.avplay`, and `Audio`, covering D-pad navigation, on-demand loading, the player, sources, audio/subtitles, diagnostics, connection handling, and persistence.
 
-**Releases:** pushing a tag `vX.Y.Z` that matches the `config.xml` version runs `.github/workflows/release.yml`, builds the WGT, and creates a GitHub Release with a single asset, `FamelackTV.wgt` (unsigned), plus SHA-256 and MD5 in the release notes.
+**Releases:** pushing a tag `vX.Y.Z` that matches the `config.xml` version runs `.github/workflows/release.yml`, builds the WGT, and creates a GitHub Release with a single asset, `FamelackTV.wgt` (unsigned), plus SHA-256, MD5, and the matching [CHANGELOG.md](CHANGELOG.md) section in the release notes.
 
 ### Project structure
 
@@ -238,7 +242,8 @@ config.xml              Tizen manifest (version, privileges, tv-samsung profile)
 index.html              UI shell (sidebar, top bar, player, dialogs)
 css/app.css             UI styles
 js/config.js            factory configuration (YouTube resolver/helper)
-js/settings.js          preferences, connection profiles, and sleep timer
+js/i18n.js              English (default), Portuguese, and Spanish strings/formats
+js/settings.js          preferences, connection profiles, language, and sleep timer
 js/api.js               Famelack public catalog fetching/normalization
 js/store.js             favorites, history, last source, source health
 js/nav.js               spatial remote-control navigation
@@ -253,6 +258,7 @@ helper/index.html       optional YouTube iframe helper
 helper/README.md        how to publish the optional helper
 tools/                  build, maps, icon, and smoke-test scripts
 docs/screenshots/       screenshots used in this README
+CHANGELOG.md            release history (also used in release notes)
 ```
 
 ### Controls

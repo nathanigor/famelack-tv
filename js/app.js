@@ -83,15 +83,33 @@
     });
   }
 
+  function t(key, vars) { return FL.i18n.t(key, vars); }
+  function locale() { return FL.i18n.locale(); }
+
   function fmt(n) {
-    try { return new Intl.NumberFormat('pt-BR').format(n); } catch (e) { return String(n); }
+    try { return new Intl.NumberFormat(locale()).format(n); } catch (e) { return String(n); }
   }
 
   function fold(s) { return FL.api.fold(s); }
 
   function countLabel(n, mode) {
-    if (mode === 'radio') return fmt(n) + (n === 1 ? ' rádio' : ' rádios');
-    return fmt(n) + (n === 1 ? ' canal' : ' canais');
+    var unit = mode === 'radio'
+      ? t(n === 1 ? 'unit.radio.one' : 'unit.radio.other')
+      : t(n === 1 ? 'unit.channel.one' : 'unit.channel.other');
+    return fmt(n) + ' ' + unit;
+  }
+
+  function applyStaticTexts() {
+    var nodes = document.querySelectorAll('[data-i18n]');
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute('data-i18n');
+      if (key) nodes[i].textContent = t(key);
+    }
+    var arias = document.querySelectorAll('[data-i18n-aria]');
+    for (var j = 0; j < arias.length; j++) {
+      var akey = arias[j].getAttribute('data-i18n-aria');
+      if (akey) arias[j].setAttribute('aria-label', t(akey));
+    }
   }
 
   function hashStr(s) {
@@ -139,7 +157,7 @@
     var fc = FLAG_ALIAS[cc] || cc;
     return '<span class="flag-wrap">' +
       '<img class="flag" src="https://flagcdn.com/w80/' + encodeURIComponent(fc) + '.png" alt="" data-cc="' + esc(cc) + '" draggable="false" loading="lazy" decoding="async">' +
-      '<span class="flag-fallback">' + esc(cc.toUpperCase()) + '</span>' +
+      '<span class="flag-fallback">' + esc(FL.api.countryCode3(cc)) + '</span>' +
       '</span>';
   }
   /* Bandeiras e logos usam load/error na fase de captura (ver onLogoLoad/onLogoError no init):
@@ -319,7 +337,7 @@
   }
 
   function metaHTML(ch) {
-    var cc = String(ch.country || '').toUpperCase();
+    var cc = FL.api.countryCode3(ch.country);
     var ytOnly = (!ch.streams || !ch.streams.length) && ch.youtube && ch.youtube.length;
     var q = (state.mode === 'tv' && !ytOnly) ? FL.api.qualityOf(ch) : '';
     var radioQ = '';
@@ -334,8 +352,8 @@
     var label = '';
     if (ytOnly) label = 'YouTube';
     else if (!q && !radioQ) {
-      if (ch.geo) label = 'Pode ser restrito';
-      else label = state.mode === 'radio' ? 'Rádio ao vivo' : 'Ao vivo';
+      if (ch.geo) label = t('meta.geo');
+      else label = state.mode === 'radio' ? t('meta.liveRadio') : t('meta.liveTv');
     }
     var out = cc ? '<span class="code">' + esc(cc) + '</span>' : '';
     if (q) out += '<span class="q ' + qualityClass(q) + '">' + esc(q) + '</span>';
@@ -452,42 +470,36 @@
   /* -------------------------------------------------------------- topo */
 
   function modeChip() {
-    if (state.mode === 'tv') return '<span class="chip chip-mode chip-tv"><i></i>TV AO VIVO</span>';
-    return '<span class="chip chip-mode chip-radio"><i></i>RÁDIO</span>';
+    if (state.mode === 'tv') return '<span class="chip chip-mode chip-tv"><i></i>' + t('chip.tv') + '</span>';
+    return '<span class="chip chip-mode chip-radio"><i></i>' + t('chip.radio') + '</span>';
   }
 
   function setTopbar(title, sub, showBack) {
     titleEl.textContent = title;
     subEl.textContent = sub || '';
-    topRightEl.innerHTML = (showBack ? '<span class="chip chip-back">' + svg('back') + 'Voltar</span>' : '') + modeChip();
+    topRightEl.innerHTML = (showBack ? '<span class="chip chip-back">' + svg('back') + t('common.back') + '</span>' : '') + modeChip();
   }
 
   function updateTopbarForView(view) {
     var mode = state.mode;
     var showBack = state.history.length > 0;
-    if (view === 'home') {
-      setTopbar('Início', mode === 'tv' ? 'Canais de TV ao vivo do mundo todo' : 'Rádios do mundo todo', showBack);
-    } else if (view === 'categories') {
-      setTopbar('Categorias', mode === 'tv' ? 'Escolha um gênero para explorar os canais' : 'Escolha um estilo para explorar as rádios', showBack);
-    } else if (view === 'countries') {
-      setTopbar('Países', mode === 'tv' ? 'Escolha um país para ver os canais' : 'Escolha um país para ouvir as rádios', showBack);
-    } else if (view === 'favorites') {
-      setTopbar('Favoritos', mode === 'tv' ? 'Seus canais de TV salvos' : 'Suas rádios salvas', showBack);
-    } else if (view === 'search') {
-      setTopbar('Buscar', mode === 'tv' ? 'Procure por nome em todos os canais de TV' : 'Procure por nome em todas as rádios', showBack);
+    if (CORE_VIEWS.indexOf(view) >= 0) {
+      setTopbar(t('topbar.' + view + '.title'), t('topbar.' + view + '.sub.' + (mode === 'radio' ? 'radio' : 'tv')), showBack);
     } else if (view === 'settings') {
-      setTopbar('Ajustes', 'Preferências do app', showBack);
+      setTopbar(t('topbar.settings.title'), t('topbar.settings.sub'), showBack);
     } else {
       setTopbar('', '', showBack);
     }
   }
+
+  var CORE_VIEWS = ['home', 'categories', 'countries', 'favorites', 'search'];
 
   function listCountText(L) {
     if (!L || !L.channels) return (L && L.subtitle) || '';
     var total = L.channels.length;
     var shown = L.view ? L.view.length : total;
     if (shown === total) return countLabel(total, L.mode);
-    return fmt(shown) + ' de ' + countLabel(total, L.mode);
+    return t('list.shownOf', { shown: fmt(shown), total: countLabel(total, L.mode) });
   }
 
   function updateListTopbar() {
@@ -556,25 +568,23 @@
 
     if (!hasShelves) {
       html += '<section class="hero">' +
-        '<div class="hero-kicker">' + (mode === 'tv' ? 'TV AO VIVO' : 'RÁDIO') + '</div>' +
-        '<h2>O mundo na sua TV</h2>' +
-        '<p>' + (mode === 'tv'
-          ? 'Canais de TV ao vivo de centenas de países, de graça. Escolha uma categoria, um país ou busque pelo nome — tudo pelo controle remoto.'
-          : 'Milhares de rádios do mundo todo. Escolha um estilo, um país ou busque pelo nome — tudo pelo controle remoto.') + '</p>' +
+        '<div class="hero-kicker">' + (mode === 'tv' ? t('chip.tv') : t('chip.radio')) + '</div>' +
+        '<h2>' + t('home.title') + '</h2>' +
+        '<p>' + (mode === 'tv' ? t('home.text.tv') : t('home.text.radio')) + '</p>' +
         '<div class="hero-actions">' +
-          '<button type="button" class="cta primary" data-focusable data-fid="home-cta-categories" data-action="nav" data-nav="categories">' + svg('grid') + '<span>Explorar categorias</span></button>' +
-          '<button type="button" class="cta" data-focusable data-fid="home-cta-countries" data-action="nav" data-nav="countries">' + svg('globe') + '<span>Explorar países</span></button>' +
-          '<button type="button" class="cta" data-focusable data-fid="home-cta-search" data-action="nav" data-nav="search">' + svg('search') + '<span>Buscar</span></button>' +
+          '<button type="button" class="cta primary" data-focusable data-fid="home-cta-categories" data-action="nav" data-nav="categories">' + svg('grid') + '<span>' + t('home.cta.categories') + '</span></button>' +
+          '<button type="button" class="cta" data-focusable data-fid="home-cta-countries" data-action="nav" data-nav="countries">' + svg('globe') + '<span>' + t('home.cta.countries') + '</span></button>' +
+          '<button type="button" class="cta" data-focusable data-fid="home-cta-search" data-action="nav" data-nav="search">' + svg('search') + '<span>' + t('home.cta.search') + '</span></button>' +
         '</div>' +
         '</section>';
     }
     if (recents.length) {
-      html += sectionTitle('Continuar assistindo', countLabel(recents.length, mode)) + shelfHTML(recents.slice(0, SHELF_MAX), 'recent', 'shelf-recent-');
+      html += sectionTitle(t(mode === 'radio' ? 'home.continue.radio' : 'home.continue.tv'), countLabel(recents.length, mode)) + shelfHTML(recents.slice(0, SHELF_MAX), 'recent', 'shelf-recent-');
     }
     if (favs.length) {
-      html += sectionTitle('Favoritos', countLabel(favs.length, mode)) + shelfHTML(favs.slice(0, SHELF_MAX), 'favorites', 'shelf-fav-');
+      html += sectionTitle(t('home.favorites'), countLabel(favs.length, mode)) + shelfHTML(favs.slice(0, SHELF_MAX), 'favorites', 'shelf-fav-');
     }
-    html += sectionTitle('Acesso rápido', 'países') + quickCountriesHTML();
+    html += sectionTitle(t('home.quick'), t('home.quickExtra')) + quickCountriesHTML();
     content.innerHTML = html;
     finishViewRender(opts, null);
   }
@@ -640,14 +650,14 @@
       return;
     }
     var token = viewToken;
-    content.innerHTML = loadingHTML('Carregando países…');
+    content.innerHTML = loadingHTML(t('list.loadingCountries'));
     FL.api.getCountries(mode).then(function (list) {
       if (token !== viewToken || state.view !== 'countries' || state.mode !== mode) return;
       state.countries = { mode: mode, list: list, rendered: 0 };
       renderCountriesGrid(opts);
     }).catch(function () {
       if (token !== viewToken || state.view !== 'countries') return;
-      content.innerHTML = errorHTML('Não foi possível carregar os países', 'Verifique a conexão da TV e tente novamente.', 'Tentar novamente', 'retry-view');
+      content.innerHTML = errorHTML(t('err.countries.title'), t('err.checkConnection'), t('common.retry'), 'retry-view');
       content.scrollTop = 0;
       focusContentFirst() || focusActiveSide();
     });
@@ -668,7 +678,7 @@
     var favs = FL.store.favorites(state.mode);
     if (!favs.length) {
       state.fav = null;
-      content.innerHTML = emptyHTML('star', 'Nenhum favorito ainda', 'Enquanto assiste a um canal, pressione OK para abrir as ações do player, escolha Favoritar com ◀ ▶ e confirme com OK.');
+      content.innerHTML = emptyHTML('star', t('favorites.empty.title'), t('favorites.empty.text'));
       finishViewRender(opts, null);
       return;
     }
@@ -694,24 +704,24 @@
       // Sem o mapa de bitrate (modo economico ou antes de carregar) nao anuncia filtro vazio.
       if (!radioMetaAvailable()) {
         return {
-          qLabel: 'Bitrate',
-          q: [{ val: 'all', label: 'Todos' }],
-          sortLabel: 'Ordem',
-          sort: [{ val: 'default', label: 'Padrão' }, { val: 'az', label: 'A–Z' }]
+          qLabel: t('list.bitrate'),
+          q: [{ val: 'all', label: t('list.all') }],
+          sortLabel: t('list.sort'),
+          sort: [{ val: 'default', label: t('list.default') }, { val: 'az', label: 'A–Z' }]
         };
       }
       return {
-        qLabel: 'Bitrate',
-        q: [{ val: 'all', label: 'Todos' }, { val: '128', label: '128k+' }, { val: 'has', label: 'Com bitrate' }],
-        sortLabel: 'Ordem',
-        sort: [{ val: 'default', label: 'Padrão' }, { val: 'bitrate', label: 'Bitrate' }, { val: 'az', label: 'A–Z' }]
+        qLabel: t('list.bitrate'),
+        q: [{ val: 'all', label: t('list.all') }, { val: '128', label: '128k+' }, { val: 'has', label: t('list.withBitrate') }],
+        sortLabel: t('list.sort'),
+        sort: [{ val: 'default', label: t('list.default') }, { val: 'bitrate', label: t('list.bitrate') }, { val: 'az', label: 'A–Z' }]
       };
     }
     return {
-      qLabel: 'Qualidade',
-      q: [{ val: 'all', label: 'Todos' }, { val: '1080', label: '1080p+' }, { val: '720', label: '720p+' }],
-      sortLabel: 'Ordem',
-      sort: [{ val: 'default', label: 'Padrão' }, { val: 'quality', label: 'Qualidade' }, { val: 'az', label: 'A–Z' }]
+      qLabel: t('list.quality'),
+      q: [{ val: 'all', label: t('list.all') }, { val: '1080', label: '1080p+' }, { val: '720', label: '720p+' }],
+      sortLabel: t('list.sort'),
+      sort: [{ val: 'default', label: t('list.default') }, { val: 'quality', label: t('list.quality') }, { val: 'az', label: 'A–Z' }]
     };
   }
 
@@ -760,7 +770,7 @@
         out = filtered;
       } else if (sort === 'az') {
         out = filtered.slice();
-        out.sort(function (a, b) { return a.name.localeCompare(b.name, 'pt-BR'); });
+        out.sort(function (a, b) { return a.name.localeCompare(b.name, locale()); });
       } else {
         // ordena por chave numerica pre-computada (qualidade na TV, bitrate no radio), estavel
         var keyed = [];
@@ -831,19 +841,19 @@
 
     if (!L.channels) {
       if (L.error) {
-        content.innerHTML = errorHTML('Não foi possível carregar os canais', L.error, 'Tentar novamente', 'retry-list');
+        content.innerHTML = errorHTML(t('err.channels.title'), L.error, t('common.retry'), 'retry-list');
         content.scrollTop = 0;
         var rb = FL.nav.firstFocusable(content);
         if (rb) FL.nav.focus(rb, { scroll: false });
       } else {
-        content.innerHTML = loadingHTML('Carregando canais…');
+        content.innerHTML = loadingHTML(t('list.loadingShort'));
         content.scrollTop = 0;
       }
       return;
     }
 
     if (!L.channels.length) {
-      content.innerHTML = emptyHTML('tv', 'Nenhum canal disponível', 'Não encontramos canais nesta seleção agora. Escolha outra categoria ou país.');
+      content.innerHTML = emptyHTML('tv', t('list.empty.title'), t('list.empty.text'));
       content.scrollTop = 0;
       focusContentFirst() || focusActiveSide();
       return;
@@ -859,8 +869,8 @@
       var isR = L.mode === 'radio';
       content.innerHTML = tools +
         '<div class="empty small list-empty"><div class="empty-ic">!</div>' +
-        '<h2>' + (isR ? 'Nenhuma rádio com este filtro' : 'Nenhum canal com este filtro') + '</h2>' +
-        '<p>' + (isR ? 'Nenhuma rádio corresponde ao filtro escolhido. Use ◀ ▶ para mudar o filtro ou Voltar.' : 'Nenhum canal corresponde ao filtro escolhido. Use ◀ ▶ para mudar o filtro ou Voltar.') + '</p></div>';
+        '<h2>' + t(isR ? 'list.emptyFilter.radio.title' : 'list.emptyFilter.tv.title') + '</h2>' +
+        '<p>' + t(isR ? 'list.emptyFilter.radio.text' : 'list.emptyFilter.tv.text') + '</p></div>';
       content.scrollTop = 0;
       if (!(opts.chip && focusFid(opts.chip, content))) focusFid('lf-all', content) || focusContentFirst() || focusActiveSide();
       return;
@@ -908,7 +918,7 @@
     }).catch(function () {
       if (state.list !== L) return;
       L.loading = false;
-      L.error = 'Verifique a conexão da TV e tente novamente.';
+      L.error = t('err.checkConnection');
       if (state.view === 'list') renderList({});
     });
   }
@@ -986,13 +996,13 @@
     var title, sub;
     if (type === 'country') {
       title = name || FL.api.countryName(id);
-      sub = 'Carregando canais…';
+      sub = t('list.loadingShort');
     } else {
       var cats = FL.api.getCategories(mode);
       var found = null;
       for (var i = 0; i < cats.length; i++) if (cats[i].id === id) { found = cats[i]; break; }
       title = found ? found.label : id;
-      sub = 'Carregando canais…';
+      sub = t('list.loadingShort');
     }
     // a secao de origem e a view anterior (antes de virar 'list')
     var prev = state.history.length ? state.history[state.history.length - 1] : null;
@@ -1018,20 +1028,20 @@
     if (fold(q).length < 2) {
       return '<div class="empty small">' +
         '<div class="empty-ic">' + svg('search') + '</div>' +
-        '<h2>Busque em todo o catálogo</h2>' +
-        '<p>Pressione OK na barra acima e digite pelo menos 2 letras. A busca procura pelo nome em ' + (state.mode === 'tv' ? 'todos os canais de TV.' : 'todas as rádios.') + '</p>' +
+        '<h2>' + t('search.empty.title') + '</h2>' +
+        '<p>' + t(state.mode === 'tv' ? 'search.empty.text.tv' : 'search.empty.text.radio') + '</p>' +
         '</div>';
     }
-    if (s.loading) return loadingHTML('Buscando em todo o catálogo…', true);
+    if (s.loading) return loadingHTML(t('search.loading'), true);
     if (s.error) {
-      return '<div class="empty small"><div class="empty-ic">!</div><h2>Não foi possível buscar</h2><p>' + esc(s.error) + '</p></div>';
+      return '<div class="empty small"><div class="empty-ic">!</div><h2>' + t('search.error.title') + '</h2><p>' + esc(s.error) + '</p></div>';
     }
     if (!s.results.length) {
-      return '<div class="empty small"><div class="empty-ic">' + svg('search') + '</div><h2>Nada encontrado</h2><p>Nenhum resultado para “' + esc(q) + '”. Tente outro nome ou verifique a escrita.</p></div>';
+      return '<div class="empty small"><div class="empty-ic">' + svg('search') + '</div><h2>' + t('search.none.title') + '</h2><p>' + esc(t('search.none.text', { q: q })) + '</p></div>';
     }
     var resTitle = s.results.length >= 200
-      ? 'Primeiros 200 resultados'
-      : fmt(s.results.length) + (s.results.length === 1 ? ' resultado' : ' resultados');
+      ? t('search.first200')
+      : fmt(s.results.length) + ' ' + t(s.results.length === 1 ? 'search.result.one' : 'search.result.other');
     var shown = s.rendered > 0 ? Math.min(s.results.length, s.rendered) : Math.min(s.results.length, SEARCH_CHUNK);
     s.rendered = shown;
     var html = sectionTitle(resTitle, '“' + q + '”');
@@ -1048,8 +1058,8 @@
     var s = state.search;
     return '<button type="button" class="search-bar" data-focusable data-fid="search-bar" data-action="open-kb">' +
         svg('search', 'search-ic') +
-        '<span id="search-query-text" class="search-query" data-ph="Digite o nome do canal ou da rádio…">' + esc(s.query) + '</span>' +
-        '<span class="search-hint">OK para digitar</span>' +
+        '<span id="search-query-text" class="search-query" data-ph="' + esc(t('search.placeholder')) + '">' + esc(s.query) + '</span>' +
+        '<span class="search-hint">' + t('search.hint') + '</span>' +
       '</button>' +
       '<div id="search-results" class="search-results">' + resultsInner() + '</div>' +
       (s.keyboardOpen ? keyboardHTML() : '');
@@ -1120,7 +1130,7 @@
         s.loading = false;
         s.results = [];
         s.rendered = 0;
-        s.error = 'Verifique a conexão da TV e tente novamente.';
+        s.error = t('err.checkConnection');
         updateSearchResults();
       });
     }, 340);
@@ -1133,8 +1143,8 @@
   function keyboardHTML() {
     var rows = ['ABCDEF', 'GHIJKL', 'MNOPQR', 'STUVWX'];
     var html = '<div class="kb-layer" id="kb-layer"><div class="kb-panel">' +
-      '<div class="kb-query"><span id="kb-query-text" class="kb-query-text" data-ph="Digite o nome do canal…">' + esc(state.search.query) + '</span><span class="kb-caret"></span></div>' +
-      '<div class="kb-hint">Use as setas e OK para digitar · Voltar fecha o teclado</div>' +
+      '<div class="kb-query"><span id="kb-query-text" class="kb-query-text" data-ph="' + esc(t('kb.placeholder')) + '">' + esc(state.search.query) + '</span><span class="kb-caret"></span></div>' +
+      '<div class="kb-hint">' + t('kb.hint') + '</div>' +
       '<div class="kb-grid">';
     for (var r = 0; r < rows.length; r++) {
       for (var c = 0; c < 6; c++) {
@@ -1144,10 +1154,10 @@
     }
     html += kbKeyHTML('Y', 'kb-Y', 'Y', '');
     html += kbKeyHTML('Z', 'kb-Z', 'Z', '');
-    html += kbKeyHTML('BKSP', 'kb-bksp', 'Apagar', 'wide');
-    html += kbKeyHTML('SPACE', 'kb-space', 'Espaço', 'wide');
-    html += kbKeyHTML('CLEAR', 'kb-clear', 'Limpar', 'wide');
-    html += kbKeyHTML('DONE', 'kb-done', 'Concluir', 'wide primary');
+    html += kbKeyHTML('BKSP', 'kb-bksp', t('kb.bksp'), 'wide');
+    html += kbKeyHTML('SPACE', 'kb-space', t('kb.space'), 'wide');
+    html += kbKeyHTML('CLEAR', 'kb-clear', t('kb.clear'), 'wide');
+    html += kbKeyHTML('DONE', 'kb-done', t('kb.done'), 'wide primary');
     html += '</div></div></div>';
     return html;
   }
@@ -1327,8 +1337,8 @@
       '<h2>' + esc(cfg.title || '') + '</h2>' +
       '<p>' + esc(cfg.text || '') + '</p>' +
       '<div class="dialog-actions">' +
-        '<button type="button" class="btn" data-focusable data-fid="' + esc(cancelFid) + '" data-action="dialog-cancel">' + esc(cfg.cancelLabel || 'Cancelar') + '</button>' +
-        '<button type="button" class="btn primary' + (cfg.danger ? ' danger' : '') + '" data-focusable data-fid="' + esc(okFid) + '" data-action="dialog-ok">' + esc(cfg.okLabel || 'Confirmar') + '</button>' +
+        '<button type="button" class="btn" data-focusable data-fid="' + esc(cancelFid) + '" data-action="dialog-cancel">' + esc(cfg.cancelLabel || t('common.cancel')) + '</button>' +
+        '<button type="button" class="btn primary' + (cfg.danger ? ' danger' : '') + '" data-focusable data-fid="' + esc(okFid) + '" data-action="dialog-ok">' + esc(cfg.okLabel || t('common.confirm')) + '</button>' +
       '</div>' +
       '</div>';
     dlg.classList.remove('hidden');
@@ -1355,9 +1365,9 @@
     openDialog({
       name: 'exit',
       icon: 'tv',
-      title: 'Sair do Famelack TV?',
-      text: 'Você voltará para a tela inicial da TV.',
-      okLabel: 'Sair',
+      title: t('exit.title'),
+      text: t('exit.text'),
+      okLabel: t('exit.ok'),
       cancelFid: 'dlg-cancel',
       okFid: 'dlg-exit',
       onOk: exitApp
@@ -1376,6 +1386,49 @@
     try { closeDialog(); } catch (e) {}
   }
 
+  /* ------------------------------------------------------------- idioma */
+
+  function listTitleFor(type, id, mode, fallback) {
+    try {
+      if (type === 'country') return FL.api.countryName(id) || fallback || id;
+      var cats = FL.api.getCategories(mode);
+      for (var i = 0; i < cats.length; i++) if (cats[i].id === id) return cats[i].label;
+    } catch (e) {}
+    return fallback || id;
+  }
+
+  function relabelList(L) {
+    if (!L) return;
+    L.title = listTitleFor(L.type, L.id, L.mode, L.title);
+    L.subtitle = L.channels ? countLabel(L.channels.length, L.mode) : t('list.loadingShort');
+    if (L.error) L.error = t('err.checkConnection');
+  }
+
+  function relabelHistory() {
+    for (var i = 0; i < state.history.length; i++) {
+      var snap = state.history[i];
+      if (snap && snap.list) relabelList(snap.list);
+    }
+    relabelList(state.list);
+  }
+
+  function applyLanguageChange() {
+    var keepFid = state.booted ? FL.nav.currentFid() : null;
+    applyStaticTexts();
+    state.views = {};
+    state.countries = null;
+    if (state.search && state.search.error) state.search.error = t('err.checkConnection');
+    relabelHistory();
+    if (!state.booted) return;
+    FL.nav.clearFocus();
+    renderCurrent({});
+    if (keepFid) {
+      var keepEl = FL.nav.findByFid(keepFid, document);
+      if (keepEl) FL.nav.focus(keepEl, { scroll: false });
+    }
+    syncChrome();
+  }
+
   /* ------------------------------------------------------------- ajustes */
 
   var appToastTimer = null;
@@ -1389,25 +1442,38 @@
   }
 
   function settingRowDefs() {
+    var sec = {
+      language: t('settings.section.language'),
+      playback: t('settings.section.playback'),
+      ui: t('settings.section.interface'),
+      youtube: t('settings.section.youtube'),
+      data: t('settings.section.data')
+    };
     return [
-      { key: 'preferQuality', section: 'Reprodução', type: 'toggle', label: 'Preferir maior qualidade (TV)', desc: 'Usa a qualidade do catálogo e inicia HLS/MPD na maior qualidade; a última fonte boa continua vindo primeiro' },
-      { key: 'connProfile', section: 'Reprodução', type: 'choice', label: 'Perfil de conexão', desc: 'Ajusta buffer, tempo de sintonia e watchdog de uma vez (vale na próxima sintonia)' },
-      { key: 'bufferPreset', section: 'Reprodução', type: 'choice', label: 'Buffer do player', desc: 'Aplica na próxima sintonia' },
-      { key: 'tuneSec', section: 'Reprodução', type: 'choice', label: 'Tempo de sintonia', desc: 'Espera máxima por uma fonte antes de tentar a próxima' },
-      { key: 'watchdogSec', section: 'Reprodução', type: 'choice', label: 'Watchdog do sinal', desc: 'Reconecta se o relógio de playback ficar parado' },
-      { key: 'animations', section: 'Interface', type: 'toggle', label: 'Animações e transições', desc: 'Ponto AO VIVO, equalizador, barras do rádio e transição do overlay' },
-      { key: 'eco', section: 'Interface', type: 'toggle', label: 'Modo econômico', desc: 'Sem logos e sem animações — menos rede e RAM' },
-      { key: 'sleepMin', section: 'Interface', type: 'choice', label: 'Timer de sono', desc: 'Para o player e sai do app no tempo escolhido' },
-      { key: 'ytResolver', section: 'YouTube', type: 'toggle', label: 'Resolvedor do YouTube', desc: 'Toca canais só-YouTube por instâncias públicas (Invidious/Piped)' },
-      { key: 'clearFav', section: 'Dados', type: 'action', label: 'Limpar favoritos e histórico…', desc: 'Remove favoritos, recentes e a última fonte boa de cada canal' },
-      { key: 'clearCache', section: 'Dados', type: 'action', label: 'Limpar cache…', desc: 'Apaga os catálogos e listas guardados para baixar de novo' },
-      { key: 'resetSettings', section: 'Dados', type: 'action', label: 'Restaurar ajustes padrão…', desc: 'Volta perfil de conexão, buffer, sintonia, watchdog, animações, econômico e YouTube ao padrão' },
-      { key: 'wipeAll', section: 'Dados', type: 'action', label: 'Apagar todos os dados…', desc: 'Favoritos, histórico, cache, ajustes e caches do YouTube' }
+      { key: 'language', section: sec.language, type: 'choice', label: t('settings.language.label'), desc: t('settings.language.desc') },
+      { key: 'preferQuality', section: sec.playback, type: 'toggle', label: t('settings.preferQuality.label'), desc: t('settings.preferQuality.desc') },
+      { key: 'connProfile', section: sec.playback, type: 'choice', label: t('settings.connProfile.label'), desc: t('settings.connProfile.desc') },
+      { key: 'bufferPreset', section: sec.playback, type: 'choice', label: t('settings.bufferPreset.label'), desc: t('settings.bufferPreset.desc') },
+      { key: 'tuneSec', section: sec.playback, type: 'choice', label: t('settings.tuneSec.label'), desc: t('settings.tuneSec.desc') },
+      { key: 'watchdogSec', section: sec.playback, type: 'choice', label: t('settings.watchdogSec.label'), desc: t('settings.watchdogSec.desc') },
+      { key: 'animations', section: sec.ui, type: 'toggle', label: t('settings.animations.label'), desc: t('settings.animations.desc') },
+      { key: 'eco', section: sec.ui, type: 'toggle', label: t('settings.eco.label'), desc: t('settings.eco.desc') },
+      { key: 'sleepMin', section: sec.ui, type: 'choice', label: t('settings.sleepMin.label'), desc: t('settings.sleepMin.desc') },
+      { key: 'ytResolver', section: sec.youtube, type: 'toggle', label: t('settings.ytResolver.label'), desc: t('settings.ytResolver.desc') },
+      { key: 'clearFav', section: sec.data, type: 'action', label: t('settings.clearFav.label'), desc: t('settings.clearFav.desc') },
+      { key: 'clearCache', section: sec.data, type: 'action', label: t('settings.clearCache.label'), desc: t('settings.clearCache.desc') },
+      { key: 'resetSettings', section: sec.data, type: 'action', label: t('settings.resetSettings.label'), desc: t('settings.resetSettings.desc') },
+      { key: 'wipeAll', section: sec.data, type: 'action', label: t('settings.wipeAll.label'), desc: t('settings.wipeAll.desc') }
     ];
   }
 
   function settingChoices(key) {
     try {
+      if (key === 'language') {
+        var lv = FL.i18n.langs(), lvals = [], llabels = [];
+        for (var li = 0; li < lv.length; li++) { lvals.push(lv[li].val); llabels.push(lv[li].label); }
+        return { vals: lvals, labels: llabels };
+      }
       if (key === 'connProfile') {
         var cvals = FL.settings.CONN_OPTS.slice(), clabels = [];
         for (var ci = 0; ci < cvals.length; ci++) clabels.push(FL.settings.CONN_PROFILES[cvals[ci]].label);
@@ -1422,7 +1488,7 @@
       if (key === 'watchdogSec') return { vals: FL.settings.WATCH_OPTS.slice(), labels: FL.settings.WATCH_OPTS.map(function (v) { return v + ' s'; }) };
       if (key === 'sleepMin') {
         var sv = FL.settings.SLEEP_OPTS.slice();
-        return { vals: sv, labels: sv.map(function (v) { return v > 0 ? (v + ' min') : 'Desligado'; }) };
+        return { vals: sv, labels: sv.map(function (v) { return v > 0 ? (v + ' min') : t('common.off'); }) };
       }
     } catch (e) {}
     return { vals: [], labels: [] };
@@ -1446,15 +1512,15 @@
   function settingValueHTML(def) {
     if (def.type === 'toggle') {
       var on = settingBoolValue(def.key);
-      return '<span class="set-switch' + (on ? ' on' : '') + '"><i></i></span><span class="set-val-txt">' + (on ? 'Ligado' : 'Desligado') + '</span>';
+      return '<span class="set-switch' + (on ? ' on' : '') + '"><i></i></span><span class="set-val-txt">' + (on ? t('common.on') : t('common.off')) + '</span>';
     }
     if (def.type === 'choice') {
       var c = settingChoices(def.key);
       var cur = currentChoiceValue(def.key);
       var idx = c.vals.indexOf(cur);
-      var txt = idx >= 0 ? c.labels[idx] : (def.key === 'connProfile' && cur === 'personalizado' ? 'Personalizado' : '—');
+      var txt = idx >= 0 ? c.labels[idx] : (def.key === 'connProfile' && cur === 'personalizado' ? t('conn.personalizado') : '—');
       if (def.key === 'sleepMin' && FL.sleep && FL.sleep.isActive && FL.sleep.isActive()) {
-        txt += ' • faltam ' + FL.sleep.remainingMin() + ' min';
+        txt += ' ' + t('settings.sleepLeft', { n: FL.sleep.remainingMin() });
       }
       return '<span class="set-val-txt">' + esc(txt) + '</span><span class="set-arrows">◀ ▶</span>';
     }
@@ -1493,9 +1559,9 @@
         '</button>';
     }
     if (curSec !== null) html += '</section>';
-    html += '</div><div class="settings-foot">Famelack TV 1.12.0 &nbsp;·&nbsp; as mudanças são salvas automaticamente</div>';
+    html += '</div><div class="settings-foot">Famelack TV ' + (window.FL_VERSION || '1.13.0') + ' &nbsp;·&nbsp; ' + esc(t('settings.foot')) + '</div>';
     content.innerHTML = html;
-    finishViewRender(opts, 'set-preferQuality');
+    finishViewRender(opts, 'set-language');
   }
 
   function resetAfterDataClear() {
@@ -1506,6 +1572,13 @@
   }
 
   function applySettingValue(key, val) {
+    if (key === 'language') {
+      try { FL.settings.set('language', val); } catch (e) {}
+      var langs = FL.i18n.langs(), langLabel = val;
+      for (var li = 0; li < langs.length; li++) if (langs[li].val === val) langLabel = langs[li].label;
+      appToast(t('toast.language', { lang: langLabel }));
+      return;
+    }
     if (key === 'sleepMin') {
       if (FL.sleep) { if (val > 0) FL.sleep.set(val); else FL.sleep.cancel(); }
       updateAllSettingRows();
@@ -1515,19 +1588,19 @@
       try { FL.settings.set('ytResolver', !!val); } catch (e) {}
       resetSearch();
       state.views = {};
-      appToast(val ? 'YouTube ativado' : 'YouTube desativado');
+      appToast(val ? t('toast.youtubeOn') : t('toast.youtubeOff'));
       updateAllSettingRows();
       return;
     }
     try { FL.settings.set(key, val); } catch (e) {}
     if (key === 'eco') {
       // Ao desligar, os mapas sao carregados quando a proxima tela de cartoes for aberta.
-      appToast(val ? 'Modo econômico ativado' : 'Modo econômico desativado');
+      appToast(val ? t('toast.ecoOn') : t('toast.ecoOff'));
     } else if (key === 'animations') {
-      appToast(val ? 'Animações ativadas' : 'Animações desativadas');
+      appToast(val ? t('toast.animOn') : t('toast.animOff'));
     } else if (key === 'connProfile') {
       var prof = FL.settings.CONN_PROFILES && FL.settings.CONN_PROFILES[val];
-      appToast('Perfil de conexão: ' + (prof ? prof.label : val));
+      appToast(t('toast.connProfile', { label: prof ? prof.label : val }));
     }
     updateAllSettingRows();
   }
@@ -1550,13 +1623,13 @@
     if (key === 'clearFav') {
       openDialog({
         name: 'confirm', icon: 'star', danger: true,
-        title: 'Limpar favoritos e histórico?',
-        text: 'Isso remove seus favoritos, os canais recentes e a última fonte boa de cada canal. Ajustes e cache não são alterados.',
-        okLabel: 'Limpar',
+        title: t('dialog.clearFav.title'),
+        text: t('dialog.clearFav.text'),
+        okLabel: t('dialog.clearFav.ok'),
         onOk: function () {
           try { FL.store.clearUserData(); } catch (e) {}
           resetAfterDataClear();
-          appToast('Favoritos e histórico apagados');
+          appToast(t('toast.clearFavDone'));
         }
       });
       return;
@@ -1564,14 +1637,14 @@
     if (key === 'clearCache') {
       openDialog({
         name: 'confirm', icon: 'globe', danger: true,
-        title: 'Limpar cache?',
-        text: 'Os catálogos e listas guardados serão baixados de novo quando necessários. Favoritos, histórico e ajustes não são alterados.',
-        okLabel: 'Limpar cache',
+        title: t('dialog.clearCache.title'),
+        text: t('dialog.clearCache.text'),
+        okLabel: t('dialog.clearCache.ok'),
         onOk: function () {
           try { FL.api.clearCache(); } catch (e) {}
           try { if (FL.yt && FL.yt.clearCache) FL.yt.clearCache(); } catch (e) {}
           resetAfterDataClear();
-          appToast('Cache limpo');
+          appToast(t('toast.clearCacheDone'));
         }
       });
       return;
@@ -1579,14 +1652,14 @@
     if (key === 'resetSettings') {
       openDialog({
         name: 'confirm', icon: 'compass', danger: true,
-        title: 'Restaurar ajustes padrão?',
-        text: 'Perfil de conexão, buffer, tempo de sintonia, watchdog, animações, modo econômico e YouTube voltam ao padrão. Favoritos e cache não são alterados.',
-        okLabel: 'Restaurar',
+        title: t('dialog.reset.title'),
+        text: t('dialog.reset.text'),
+        okLabel: t('dialog.reset.ok'),
         onOk: function () {
           try { FL.settings.reset(); } catch (e) {}
           resetAfterDataClear();
           updateAllSettingRows();
-          appToast('Ajustes restaurados');
+          appToast(t('toast.resetDone'));
         }
       });
       return;
@@ -1594,9 +1667,9 @@
     if (key === 'wipeAll') {
       openDialog({
         name: 'confirm', icon: 'exit', danger: true,
-        title: 'Apagar todos os dados?',
-        text: 'Remove favoritos, histórico, cache, ajustes e caches do YouTube. Não há como desfazer.',
-        okLabel: 'Apagar tudo',
+        title: t('dialog.wipe.title'),
+        text: t('dialog.wipe.text'),
+        okLabel: t('dialog.wipe.ok'),
         onOk: function () {
           try { FL.store.clearUserData(); } catch (e) {}
           try { FL.api.clearCache(); } catch (e) {}
@@ -1604,7 +1677,7 @@
           try { FL.settings.reset(); } catch (e) {}
           resetAfterDataClear();
           updateAllSettingRows();
-          appToast('Todos os dados foram apagados');
+          appToast(t('toast.wipeDone'));
         }
       });
       return;
@@ -1629,7 +1702,7 @@
     if (action === 'play-shelf') {
       var shelf = d.shelf === 'recent' ? FL.store.recent(state.mode) : FL.store.favorites(state.mode);
       var idx = parseInt(d.index, 10) || 0;
-      var ctx = d.shelf === 'recent' ? 'Continuar assistindo' : 'Favoritos';
+      var ctx = d.shelf === 'recent' ? t(state.mode === 'radio' ? 'home.continue.radio' : 'home.continue.tv') : t('home.favorites');
       startPlayer(shelf, idx, ctx);
       return;
     }
@@ -1647,7 +1720,7 @@
     if (action === 'setting-action') { runSettingAction(d.key); return; }
     if (action === 'play-search') {
       var i3 = parseInt(d.index, 10) || 0;
-      startPlayer(state.search.results, i3, 'Busca: ' + state.search.query.trim());
+      startPlayer(state.search.results, i3, t('context.search', { q: state.search.query.trim() }));
       return;
     }
     if (action === 'retry-list') {
@@ -1808,8 +1881,10 @@
     dialogRoot = $('dialog-root');
 
     try { FL.settings.init(); } catch (e) {}
+    applyStaticTexts();
     try {
       FL.settings.onChange(function (key) {
+        if (key === 'language' || key === 'reset') { applyLanguageChange(); return; }
         if (state.view === 'settings') updateAllSettingRows();
       });
     } catch (e) {}

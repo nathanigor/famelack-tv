@@ -358,11 +358,13 @@ try {
   await waitFor("__famelack.state.view === 'list' && __famelack.state.list && __famelack.state.list.channels && __famelack.state.list.channels.length > 0 && document.querySelector('#ch-grid .ch-card')", 20000, 'lista noticias');
   await sleep(500);
   let s = await st();
-  check('lista de noticias carregada', s.view === 'list' && s.listTitle === 'Notícias' && s.n > 100, s);
+  check('lista de noticias carregada', s.view === 'list' && s.listTitle === 'News' && s.n > 100, s);
   check('foco no primeiro canal (ch-0)', (await fid()) === 'ch-0', await fid());
   await waitFor("document.querySelectorAll('#content .tile.logo-ok').length >= 1", 8000).catch(() => {});
   const tvLogos = await ev("({mapTv: Object.keys(FL_LOGOS.tv).length, mapQ: Object.keys(FL_QUALITY.tv).length, qBadges: document.querySelectorAll('#content .card-meta .q').length, radioLazy: typeof FL_LOGOS_RADIO === 'undefined', okTiles: document.querySelectorAll('#content .tile.logo-ok').length, withLogo: document.querySelectorAll('#content .tile-has-logo').length})");
   check('logos e qualidade dos canais nos cards (TV; radio lazy ainda nao carregado)', tvLogos.mapTv > 5500 && tvLogos.mapQ > 5500 && tvLogos.qBadges >= 1 && tvLogos.radioLazy && tvLogos.withLogo >= 1 && tvLogos.okTiles >= 1, tvLogos);
+  const code3 = await ev("({br: FL.api.countryCode3('br'), uk: FL.api.countryCode3('uk'), gb: FL.api.countryCode3('gb'), empty: FL.api.countryCode3(''), unknown: FL.api.countryCode3('zz'), badges: Array.from(document.querySelectorAll('#ch-grid .card-meta .code')).slice(0,30).map(function(e){return e.textContent;})})");
+  check('codigo do pais aparece com 3 letras (ISO alpha-3) nos cards, sem confundir com idioma', code3.br === 'BRA' && code3.uk === 'GBR' && code3.gb === 'GBR' && code3.empty === '' && code3.unknown === 'ZZ' && code3.badges.length >= 1 && code3.badges.every(function(c){ return /^[A-Z]{3}$/.test(c); }), code3);
   await shot('04-list-news');
 
   // renderizacao em blocos: 30 cards iniciais; rolar perto do fim anexa mais 30
@@ -416,7 +418,7 @@ try {
   await press('enter');
   await sleep(250);
   const act1 = await ev("({ui: document.getElementById('player-root').classList.contains('ui-visible'), panelOpen: !document.getElementById('pl-sources').classList.contains('hidden'), srcFocused: document.getElementById('pl-act-src').classList.contains('focused'), favFocused: document.getElementById('pl-act-fav').classList.contains('focused'), hints: document.getElementById('pl-hints').textContent})");
-  check('OK com overlay oculto acorda o overlay com a acao Fontes em foco', act1.ui && !act1.panelOpen && act1.srcFocused && !act1.favFocused && act1.hints.indexOf('Ações') >= 0, act1);
+  check('OK com overlay oculto acorda o overlay com a acao Fontes em foco', act1.ui && !act1.panelOpen && act1.srcFocused && !act1.favFocused && act1.hints.indexOf('Actions') >= 0, act1);
   await press('enter');
   await sleep(300);
   const sp1 = await ev("({open: !document.getElementById('pl-sources').classList.contains('hidden'), items: document.querySelectorAll('#pl-src-list .pl-src-item').length, focused: document.querySelector('#pl-src-list .pl-src-item.focused') ? document.querySelector('#pl-src-list .pl-src-item.focused').getAttribute('data-si') : '', now: document.querySelectorAll('#pl-src-list .now').length})");
@@ -430,7 +432,7 @@ try {
   await waitFor("document.getElementById('pl-sources').classList.contains('hidden') && window.__mockLog.filter(function(l){return l.indexOf('avplay.open ') === 0;}).length > " + opensBeforeSrc + " && document.getElementById('pl-spinner').classList.contains('hidden')", 6000, 'trocar de fonte');
   await sleep(200);
   const sp2 = await ev("({active: FL.player.isActive(), title: document.getElementById('pl-title').textContent, src: document.getElementById('pl-src').textContent, opens: window.__mockLog.filter(function(l){return l.indexOf('avplay.open ') === 0;}).length})");
-  check('OK no painel troca para a fonte escolhida sem sair do canal', sp2.active && sp2.title === '3Cat Exclusiu 1' && sp2.src.indexOf('Fonte 2 de 2') === 0 && sp2.opens === opensBeforeSrc + 1, sp2);
+  check('OK no painel troca para a fonte escolhida sem sair do canal', sp2.active && sp2.title === '3Cat Exclusiu 1' && sp2.src.indexOf('Source 2 of 2') === 0 && sp2.opens === opensBeforeSrc + 1, sp2);
 
   // ◀ ▶ alterna para a acao Favoritar; OK confirma
   await press('right');
@@ -440,7 +442,7 @@ try {
   await press('enter');
   await sleep(300);
   const favInfo = await ev("({favs: FL.store.favorites('tv').map(c=>c.name), toast: document.getElementById('pl-toast').textContent, toastVisible: !document.getElementById('pl-toast').classList.contains('hidden'), favBadge: !document.getElementById('pl-fav').classList.contains('hidden'), ui: document.getElementById('player-root').classList.contains('ui-visible'), label: document.getElementById('pl-act-fav-label').textContent})");
-  check('OK em Favoritar favorita o canal (e o rotulo vira Favoritado)', favInfo.favs.length === 1 && favInfo.favBadge && favInfo.toastVisible && favInfo.label === 'Favoritado', favInfo);
+  check('OK em Favoritar favorita o canal (e o rotulo vira Favoritado)', favInfo.favs.length === 1 && favInfo.favBadge && favInfo.toastVisible && favInfo.label === 'Favorited', favInfo);
   await shot('06-player-fav');
 
   const titleBefore = await ev("document.getElementById('pl-title').textContent");
@@ -472,7 +474,7 @@ try {
   s = await st();
   const homeHtml = await ev("document.getElementById('content').innerHTML");
   check('voltar -> home', s.view === 'home' && s.listTitle === null, s);
-  check('home agora mostra prateleiras de recentes/favoritos', homeHtml.indexOf('Continuar assistindo') >= 0 && homeHtml.indexOf('Favoritos') >= 0);
+  check('home agora mostra prateleiras de recentes/favoritos', homeHtml.indexOf('Continue watching') >= 0 && homeHtml.indexOf('Favorites') >= 0);
   await shot('09-home-recent');
 
   /* ---------------------------------------------------- 2b. paises em blocos */
@@ -480,8 +482,8 @@ try {
   await press('enter');
   await waitFor("__famelack.state.view === 'countries' && document.querySelector('#country-grid .country-card')", 12000, 'view paises');
   await sleep(250);
-  const ctry1 = await ev("({cards: document.querySelectorAll('#country-grid .country-card').length, rendered: __famelack.state.countries && __famelack.state.countries.rendered, total: __famelack.state.countries && __famelack.state.countries.list.length, flagLazy: document.querySelector('#country-grid img.flag').getAttribute('loading') === 'lazy', flagAsync: document.querySelector('#country-grid img.flag').getAttribute('decoding') === 'async'})");
-  check('paises renderizam em blocos (40 iniciais) com bandeiras lazy', ctry1.cards === 40 && ctry1.rendered === 40 && ctry1.total > 150 && ctry1.flagLazy && ctry1.flagAsync, ctry1);
+  const ctry1 = await ev("({cards: document.querySelectorAll('#country-grid .country-card').length, rendered: __famelack.state.countries && __famelack.state.countries.rendered, total: __famelack.state.countries && __famelack.state.countries.list.length, flagLazy: document.querySelector('#country-grid img.flag').getAttribute('loading') === 'lazy', flagAsync: document.querySelector('#country-grid img.flag').getAttribute('decoding') === 'async', fallbacks: Array.from(document.querySelectorAll('#country-grid .flag-fallback')).slice(0,10).map(function(e){return e.textContent;})})");
+  check('paises renderizam em blocos (40 iniciais) com bandeiras lazy e fallback de 3 letras', ctry1.cards === 40 && ctry1.rendered === 40 && ctry1.total > 150 && ctry1.flagLazy && ctry1.flagAsync && ctry1.fallbacks.length >= 1 && ctry1.fallbacks.every(function(c){ return /^[A-Z]{3}$/.test(c); }), ctry1);
   await ev("document.getElementById('content').scrollTop = 1e6; true");
   await waitFor("__famelack.state.countries.rendered >= 80 && document.querySelectorAll('#country-grid .country-card').length >= 80", 4000, 'anexar bloco paises').catch(() => {});
   const ctry2 = await ev("({cards: document.querySelectorAll('#country-grid .country-card').length, rendered: __famelack.state.countries.rendered})");
@@ -593,8 +595,8 @@ try {
   await waitFor("!document.getElementById('pl-error').classList.contains('hidden')", 10000, 'overlay de erro');
   await sleep(300);
   const errInfo = await ev("({title: document.getElementById('pl-err-title').textContent, text: document.getElementById('pl-err-text').textContent, retryFocused: document.getElementById('pl-btn-retry').classList.contains('focused'), closes: window.__mockLog.filter(l=>l==='avplay.close').length, src: document.getElementById('pl-src').textContent, hints: document.getElementById('pl-hints').textContent})");
-  check('erro nas duas fontes mostra overlay amigavel', errInfo.title.length > 3 && errInfo.text.indexOf('região') >= 0 && errInfo.retryFocused && errInfo.closes >= 2, errInfo);
-  check('rodape do erro mostra fonte valida e dicas de erro', errInfo.src === 'Fonte 2 de 2' && errInfo.hints.indexOf('Escolher') >= 0, { src: errInfo.src, hints: errInfo.hints });
+  check('erro nas duas fontes mostra overlay amigavel', errInfo.title.length > 3 && errInfo.text.indexOf('region') >= 0 && errInfo.retryFocused && errInfo.closes >= 2, errInfo);
+  check('rodape do erro mostra fonte valida e dicas de erro', errInfo.src === 'Source 2 of 2' && errInfo.hints.indexOf('Choose') >= 0, { src: errInfo.src, hints: errInfo.hints });
   await shot('17-player-error');
   // ao voltar a conexao com o player em erro, tenta de novo sozinho
   const opensBeforeNet = await ev("window.__mockLog.filter(function(l){return l.indexOf('avplay.open ') === 0;}).length");
@@ -627,7 +629,7 @@ try {
   await waitFor("FL.player.isActive() && document.getElementById('pl-spinner').classList.contains('hidden') && document.getElementById('pl-title').textContent === 'Canal Saude'", 8000, 'player saude das fontes');
   await sleep(250);
   const heal1 = await ev("({failed: FL.store.failedSources('tv', 'health-test'), last: FL.store.lastSource('tv', 'health-test'), src: document.getElementById('pl-src').textContent})");
-  check('fonte direta que falhou antes de tocar fica marcada quando outra fonte funciona', heal1.failed['u:https://example.invalid/dead-health.m3u8'] > 0 && heal1.last === 'u:https://cdn.example/health-good.m3u8' && heal1.src.indexOf('Fonte 2 de 2') === 0, heal1);
+  check('fonte direta que falhou antes de tocar fica marcada quando outra fonte funciona', heal1.failed['u:https://example.invalid/dead-health.m3u8'] > 0 && heal1.last === 'u:https://cdn.example/health-good.m3u8' && heal1.src.indexOf('Source 2 of 2') === 0, heal1);
   await exitPlayer();
   await sleep(200);
   await ev("localStorage.removeItem('fl:v1:lastsource'); window.__healthMark = window.__mockLog.length; FL.player.play({playlist:[{id:'health-test', name:'Canal Saude', country:'br', languages:[], streams:['https://example.invalid/dead-health.m3u8','https://cdn.example/health-good.m3u8'], youtube:[], geo:false}], index:0, mode:'tv', context:'Teste'}); true");
@@ -642,7 +644,7 @@ try {
   await ev("FL.settings.set('tuneSec', 15); window.__ffMark = window.__mockLog.length; window.__ffT0 = Date.now(); FL.player.play({playlist:[{id:'fastfail-test', name:'Canal Failover', country:'br', languages:[], streams:['https://cdn.example/hang/one.m3u8','https://cdn.example/recovery-good.m3u8'], youtube:[], geo:false}], index:0, mode:'tv', context:'Teste'}); true");
   await waitFor("FL.player.isActive() && FL.player.getDiagnostics().state === 'tocando' && document.getElementById('pl-spinner').classList.contains('hidden') && document.getElementById('pl-title').textContent === 'Canal Failover' && window.__mockLog.slice(window.__ffMark).some(function(l){return l === 'avplay.open https://cdn.example/recovery-good.m3u8';})", 12500, 'failover rapido em ~8s');
   const ff1 = await ev("({ms: Date.now() - window.__ffT0, src: document.getElementById('pl-src').textContent, state: FL.player.getDiagnostics().state, failed: FL.store.failedSources('tv', 'fastfail-test')})");
-  check('primeira fonte sem afinidade que pendura cai para a proxima em ~8s (failover rapido) e toca', ff1.state === 'tocando' && ff1.src.indexOf('Fonte 2 de 2') === 0 && ff1.ms < 12000 && ff1.failed['u:https://cdn.example/hang/one.m3u8'] > 0, ff1);
+  check('primeira fonte sem afinidade que pendura cai para a proxima em ~8s (failover rapido) e toca', ff1.state === 'tocando' && ff1.src.indexOf('Source 2 of 2') === 0 && ff1.ms < 12000 && ff1.failed['u:https://cdn.example/hang/one.m3u8'] > 0, ff1);
   await exitPlayer();
   await sleep(200);
   await ev("localStorage.removeItem('fl:v1:srcfail'); localStorage.removeItem('fl:v1:lastsource'); delete window.__healthMark; delete window.__ffMark; delete window.__ffT0; true");
@@ -667,7 +669,7 @@ try {
   await waitFor("!document.getElementById('pl-error').classList.contains('hidden')", 8000, 'erro resolvedor YouTube');
   await sleep(250);
   const ytFail = await ev("({title: document.getElementById('pl-err-title').textContent, calls: window.__mockLog.filter(function(l){return l.indexOf('yt.resolve-fail ') === 0;}), iframe: !!document.querySelector('#pl-stage iframe')})");
-  check('YouTube: resolvedor sem resposta cai no erro amigavel (sem iframe)', ytFail.title === 'Não foi possível sintonizar' && ytFail.calls.indexOf('yt.resolve-fail AAAAAAAAAAA') >= 0 && !ytFail.iframe, ytFail);
+  check('YouTube: resolvedor sem resposta cai no erro amigavel (sem iframe)', ytFail.title === 'Could not tune in' && ytFail.calls.indexOf('yt.resolve-fail AAAAAAAAAAA') >= 0 && !ytFail.iframe, ytFail);
   await press('back');
   await sleep(350);
 
@@ -717,7 +719,7 @@ try {
   await ev("FL.nav.focus(document.querySelector('[data-fid=\"cat-all\"]'), {scroll:false}); true");
   await press('enter');
   await waitFor("__famelack.state.view === 'list' && __famelack.state.list && __famelack.state.list.id === 'all' && __famelack.state.list.channels && __famelack.state.list.channels.length > 7000 && document.querySelector('#ch-grid .ch-card')", 15000, 'lista Todos os canais');
-  check('lista Todas as rádios (modo radio) carregada para o teste de historico', (await st()).listTitle === 'Todas as rádios');
+  check('lista Todas as rádios (modo radio) carregada para o teste de historico', (await st()).listTitle === 'All stations');
   await ev("FL.nav.focus(document.querySelector('[data-fid=\"nav-home\"]'), {scroll:false}); true");
   await press('enter');
   await waitFor("__famelack.state.view === 'home'", 5000, 'home apos lista');
@@ -726,7 +728,7 @@ try {
   await press('back');
   await waitFor("__famelack.state.view === 'list' && __famelack.state.list && __famelack.state.list.channels && __famelack.state.list.channels.length > 7000 && document.querySelector('#ch-grid .ch-card')", 15000, 'voltar para lista recarregada');
   const backList = await ev("({title: __famelack.state.list.title, cards: document.querySelectorAll('#ch-grid .ch-card').length, fid: FL.nav.currentFid()})");
-  check('voltar restaura a lista do historico (recarregada do cache) com foco', backList.title === 'Todas as rádios' && backList.cards === 30 && backList.fid === 'ch-0', backList);
+  check('voltar restaura a lista do historico (recarregada do cache) com foco', backList.title === 'All stations' && backList.cards === 30 && backList.fid === 'ch-0', backList);
   await press('back');
   await sleep(350);
 
@@ -792,7 +794,7 @@ try {
   await waitFor("!document.getElementById('pl-error').classList.contains('hidden')", 8000, 'erro canal so-YouTube desativado');
   await sleep(250);
   const ytOff = await ev("({title: document.getElementById('pl-err-title').textContent, iframe: !!document.querySelector('#pl-stage iframe')})");
-  check('YouTube desativado: canal so-YouTube nao tenta embed (mostra erro amigavel)', ytOff.title === 'Nenhuma fonte disponível' && !ytOff.iframe, ytOff);
+  check('YouTube desativado: canal so-YouTube nao tenta embed (mostra erro amigavel)', ytOff.title === 'No source available' && !ytOff.iframe, ytOff);
   await shot('21-youtube-desativado');
   await press('back');
   await sleep(400);
@@ -801,7 +803,7 @@ try {
   await waitFor("!document.getElementById('pl-error').classList.contains('hidden')", 8000, 'erro canal misto desativado');
   await sleep(250);
   const mixed = await ev("({title: document.getElementById('pl-err-title').textContent, iframe: !!document.querySelector('#pl-stage iframe')})");
-  check('YouTube desativado: canal misto nao cai para o YouTube quando o HLS falha', mixed.title === 'Não foi possível sintonizar' && !mixed.iframe, mixed);
+  check('YouTube desativado: canal misto nao cai para o YouTube quando o HLS falha', mixed.title === 'Could not tune in' && !mixed.iframe, mixed);
   await press('back');
   await sleep(350);
 
@@ -814,7 +816,25 @@ try {
   await waitFor("__famelack.state.view === 'settings' && document.querySelector('#content .set-row')", 5000, 'view ajustes');
   await sleep(250);
   const set1 = await ev("({title: document.getElementById('view-title').textContent, fid: FL.nav.currentFid(), rows: document.querySelectorAll('#content .set-row').length, sections: document.querySelectorAll('#content .set-section').length, side: document.querySelector('[data-fid=\"nav-settings\"]').classList.contains('active')})");
-  check('Ajustes abre pela sidebar com 13 linhas e foco em Preferir maior qualidade', set1.title === 'Ajustes' && set1.fid === 'set-preferQuality' && set1.rows === 13 && set1.side, set1);
+  check('Ajustes abre pela sidebar com 14 linhas e foco em Idioma do app', set1.title === 'Settings' && set1.fid === 'set-language' && set1.rows === 14 && set1.side, set1);
+
+  // Idioma: primeira opcao em Ajustes, ingles como padrao, troca ao vivo e persistencia
+  const lang0 = await ev("({lang: FL.i18n.get(), htmlLang: document.documentElement.lang, fid: FL.nav.currentFid(), first: document.querySelector('#content .set-row').getAttribute('data-fid'), val: document.getElementById('set-val-language').textContent, label: document.querySelector('[data-fid=\"set-language\"] .set-label').textContent, sideHome: document.querySelector('[data-fid=\"nav-home\"] span').textContent, stored: JSON.parse(localStorage.getItem('fl:v1:settings') || '{}').language || ''})");
+  check('ingles e o idioma padrao e Idioma do app e a primeira opcao em Ajustes', lang0.lang === 'en' && lang0.htmlLang === 'en' && lang0.fid === 'set-language' && lang0.first === 'set-language' && lang0.val.indexOf('English') >= 0 && lang0.label === 'App language' && lang0.sideHome === 'Home' && (lang0.stored === '' || lang0.stored === 'en'), lang0);
+  await press('right');
+  await sleep(300);
+  const lang1 = await ev("({lang: FL.i18n.get(), htmlLang: document.documentElement.lang, fid: FL.nav.currentFid(), title: document.getElementById('view-title').textContent, sub: document.getElementById('view-sub').textContent, val: document.getElementById('set-val-language').textContent, label: document.querySelector('[data-fid=\"set-language\"] .set-label').textContent, sideHome: document.querySelector('[data-fid=\"nav-home\"] span').textContent, stored: JSON.parse(localStorage.getItem('fl:v1:settings') || '{}').language || '', toast: document.getElementById('app-toast').textContent, rows: document.querySelectorAll('#content .set-row').length, catNews: FL.api.getCategories('tv')[1].label, countryBr: FL.api.countryName('br')})");
+  check('trocar para Portugues atualiza Ajustes, textos fixos e persiste o idioma', lang1.lang === 'pt' && lang1.htmlLang === 'pt-BR' && lang1.fid === 'set-language' && lang1.title === 'Ajustes' && lang1.sub === 'Preferências do app' && lang1.val.indexOf('Português') >= 0 && lang1.label === 'Idioma do app' && lang1.sideHome === 'Início' && lang1.stored === 'pt' && lang1.toast.indexOf('Idioma: Português') >= 0 && lang1.rows === 14 && lang1.catNews === 'Notícias' && lang1.countryBr === 'Brasil', lang1);
+  await press('right');
+  await sleep(300);
+  const lang2 = await ev("({lang: FL.i18n.get(), htmlLang: document.documentElement.lang, fid: FL.nav.currentFid(), title: document.getElementById('view-title').textContent, val: document.getElementById('set-val-language').textContent, label: document.querySelector('[data-fid=\"set-language\"] .set-label').textContent, sideHome: document.querySelector('[data-fid=\"nav-home\"] span').textContent, stored: JSON.parse(localStorage.getItem('fl:v1:settings') || '{}').language || '', toast: document.getElementById('app-toast').textContent, catNews: FL.api.getCategories('tv')[1].label, countryBr: FL.api.countryName('br')})");
+  check('trocar para Espanhol atualiza a interface e persiste o idioma', lang2.lang === 'es' && lang2.htmlLang === 'es' && lang2.fid === 'set-language' && lang2.title === 'Ajustes' && lang2.val.indexOf('Español') >= 0 && lang2.label === 'Idioma de la app' && lang2.sideHome === 'Inicio' && lang2.stored === 'es' && lang2.toast.indexOf('Idioma: Español') >= 0 && lang2.catNews === 'Noticias' && lang2.countryBr === 'Brasil', lang2);
+  await press('right');
+  await sleep(300);
+  const lang3 = await ev("({lang: FL.i18n.get(), htmlLang: document.documentElement.lang, fid: FL.nav.currentFid(), title: document.getElementById('view-title').textContent, val: document.getElementById('set-val-language').textContent, label: document.querySelector('[data-fid=\"set-language\"] .set-label').textContent, sideHome: document.querySelector('[data-fid=\"nav-home\"] span').textContent, stored: JSON.parse(localStorage.getItem('fl:v1:settings') || '{}').language || '', toast: document.getElementById('app-toast').textContent, catNews: FL.api.getCategories('tv')[1].label, countryBr: FL.api.countryName('br')})");
+  check('voltar para Ingles restaura a interface e o locale', lang3.lang === 'en' && lang3.htmlLang === 'en' && lang3.fid === 'set-language' && lang3.title === 'Settings' && lang3.val.indexOf('English') >= 0 && lang3.label === 'App language' && lang3.sideHome === 'Home' && lang3.stored === 'en' && lang3.toast.indexOf('Language: English') >= 0 && lang3.catNews === 'News' && lang3.countryBr === 'Brazil', lang3);
+  const langBad = await ev("(function(){ var before = FL.i18n.get(); FL.settings.set('language', 'fr'); return { before: before, after: FL.i18n.get(), valid: FL.i18n.isValid('fr') }; })()");
+  check('idioma nao suportado e rejeitado', langBad.valid === false && langBad.after === langBad.before && langBad.after === 'en', langBad);
   await shot('23-settings');
 
   // perfil de conexao: aplica buffer + sintonia + watchdog de uma vez e volta ao preset
@@ -822,11 +842,11 @@ try {
   await press('right');
   await sleep(200);
   const cp1 = await ev("({val: document.getElementById('set-val-connProfile').textContent, prof: FL.settings.get('connProfile'), buf: FL.settings.get('bufferPreset'), tune: FL.settings.get('tuneSec'), watch: FL.settings.get('watchdogSec'), play: FL_CONFIG.bufferPlaySec, resume: FL_CONFIG.bufferResumeSec, tuneMs: FL_CONFIG.tuneTimeoutMs, stall: FL_CONFIG.stallMs, bufVal: document.getElementById('set-val-bufferPreset').textContent, fid: FL.nav.currentFid(), toast: document.getElementById('app-toast').textContent})");
-  check('Perfil de conexao Conexao rapida aplica buffer 2s/6s, sintonia 8s e watchdog 6s de uma vez', cp1.fid === 'set-connProfile' && cp1.prof === 'rapido' && cp1.buf === 'rapido' && cp1.tune === 8 && cp1.watch === 6 && cp1.play === 2 && cp1.resume === 6 && cp1.tuneMs === 8000 && cp1.stall === 6000 && cp1.val.indexOf('rápida') >= 0 && cp1.bufVal.indexOf('Rápido') >= 0 && cp1.toast.indexOf('Conexão rápida') >= 0, cp1);
+  check('Perfil de conexao Conexao rapida aplica buffer 2s/6s, sintonia 8s e watchdog 6s de uma vez', cp1.fid === 'set-connProfile' && cp1.prof === 'rapido' && cp1.buf === 'rapido' && cp1.tune === 8 && cp1.watch === 6 && cp1.play === 2 && cp1.resume === 6 && cp1.tuneMs === 8000 && cp1.stall === 6000 && cp1.val.indexOf('Fast connection') >= 0 && cp1.bufVal.indexOf('Fast') >= 0 && cp1.toast.indexOf('Fast connection') >= 0, cp1);
   await press('right');
   await sleep(150);
   const cp2 = await ev("({val: document.getElementById('set-val-connProfile').textContent, prof: FL.settings.get('connProfile'), buf: FL.settings.get('bufferPreset'), tune: FL.settings.get('tuneSec'), watch: FL.settings.get('watchdogSec'), play: FL_CONFIG.bufferPlaySec, resume: FL_CONFIG.bufferResumeSec, stall: FL_CONFIG.stallMs})");
-  check('Perfil de conexao Conexao instavel aplica buffer 6s/15s, sintonia 15s e watchdog 6s', cp2.prof === 'estavel' && cp2.buf === 'folgado' && cp2.tune === 15 && cp2.watch === 6 && cp2.play === 6 && cp2.resume === 15 && cp2.stall === 6000 && cp2.val.indexOf('Conexão instável') >= 0, cp2);
+  check('Perfil de conexao Conexao instavel aplica buffer 6s/15s, sintonia 15s e watchdog 6s', cp2.prof === 'estavel' && cp2.buf === 'folgado' && cp2.tune === 15 && cp2.watch === 6 && cp2.play === 6 && cp2.resume === 15 && cp2.stall === 6000 && cp2.val.indexOf('Unstable connection') >= 0, cp2);
   await press('right');
   await sleep(150);
   const cp3 = await ev("({prof: FL.settings.get('connProfile'), buf: FL.settings.get('bufferPreset'), tune: FL.settings.get('tuneSec'), watch: FL.settings.get('watchdogSec'), play: FL_CONFIG.bufferPlaySec, resume: FL_CONFIG.bufferResumeSec, stall: FL_CONFIG.stallMs, tuneMs: FL_CONFIG.tuneTimeoutMs})");
@@ -837,7 +857,7 @@ try {
   await press('right');
   await sleep(200);
   const b1 = await ev("({val: document.getElementById('set-val-bufferPreset').textContent, preset: FL.settings.get('bufferPreset'), play: FL_CONFIG.bufferPlaySec, resume: FL_CONFIG.bufferResumeSec, fid: FL.nav.currentFid(), prof: FL.settings.get('connProfile'), profVal: document.getElementById('set-val-connProfile').textContent})");
-  check('◀ ▶ em escolha altera o buffer sem mover o foco (Folgado 6s/15s) e o perfil vira Personalizado', b1.preset === 'folgado' && b1.play === 6 && b1.resume === 15 && b1.fid === 'set-bufferPreset' && b1.val.indexOf('Folgado') >= 0 && b1.prof === 'personalizado' && b1.profVal.indexOf('Personalizado') >= 0, b1);
+  check('◀ ▶ em escolha altera o buffer sem mover o foco (Folgado 6s/15s) e o perfil vira Personalizado', b1.preset === 'folgado' && b1.play === 6 && b1.resume === 15 && b1.fid === 'set-bufferPreset' && b1.val.indexOf('Relaxed') >= 0 && b1.prof === 'personalizado' && b1.profVal.indexOf('Custom') >= 0, b1);
   await press('left');
   await sleep(150);
   const b2 = await ev("({preset: FL.settings.get('bufferPreset'), play: FL_CONFIG.bufferPlaySec, resume: FL_CONFIG.bufferResumeSec, prof: FL.settings.get('connProfile')})");
@@ -857,7 +877,7 @@ try {
   await press('enter');
   await sleep(200);
   const a1 = await ev("(function(){ var r=document.getElementById('player-root'); r.classList.add('ui-visible'); var live=getComputedStyle(document.querySelector('.pl-live i')).animationName; var trans=getComputedStyle(document.getElementById('pl-top')).transitionDuration; r.classList.remove('ui-visible'); return {noAnim: document.documentElement.classList.contains('no-anim'), val: document.getElementById('set-val-animations').textContent, anim: FL.settings.get('animations'), liveAnim: live, trans: trans}; })()");
-  check('desligar animacoes aplica no-anim e zera animacao/transicao decorativa', a1.noAnim && a1.anim === false && a1.val.indexOf('Desligado') >= 0 && a1.liveAnim === 'none' && a1.trans === '0s', a1);
+  check('desligar animacoes aplica no-anim e zera animacao/transicao decorativa', a1.noAnim && a1.anim === false && a1.val.indexOf('Off') >= 0 && a1.liveAnim === 'none' && a1.trans === '0s', a1);
   await press('enter');
   await sleep(200);
   const a2 = await ev("(function(){ var r=document.getElementById('player-root'); r.classList.add('ui-visible'); var live=getComputedStyle(document.querySelector('.pl-live i')).animationName; r.classList.remove('ui-visible'); return {noAnim: document.documentElement.classList.contains('no-anim'), anim: FL.settings.get('animations'), liveAnim: live}; })()");
@@ -868,7 +888,7 @@ try {
   await press('enter');
   await sleep(250);
   const e1 = await ev("({eco: document.documentElement.classList.contains('eco'), ecoVal: FL.settings.get('eco'), anim: FL.settings.get('animations'), animVal: document.getElementById('set-val-animations').textContent, toast: document.getElementById('app-toast').textContent, toastVisible: !document.getElementById('app-toast').classList.contains('hidden')})");
-  check('Modo economico liga classe eco, desliga animacoes e mostra toast', e1.eco && e1.ecoVal === true && e1.anim === false && e1.animVal.indexOf('Desligado') >= 0 && e1.toastVisible && e1.toast.indexOf('econômico') >= 0, e1);
+  check('Modo economico liga classe eco, desliga animacoes e mostra toast', e1.eco && e1.ecoVal === true && e1.anim === false && e1.animVal.indexOf('Off') >= 0 && e1.toastVisible && e1.toast.indexOf('Eco mode enabled') >= 0, e1);
   await focusSel('[data-fid="nav-home"]');
   await press('enter');
   await waitFor("__famelack.state.view === 'home' && document.querySelector('#content .tile')", 8000, 'home eco');
@@ -883,7 +903,7 @@ try {
   await press('enter');
   await sleep(250);
   const e3 = await ev("({eco: document.documentElement.classList.contains('eco'), ecoVal: FL.settings.get('eco'), toast: document.getElementById('app-toast').textContent})");
-  check('desligar modo economico volta ao normal', !e3.eco && e3.ecoVal === false && e3.toast.indexOf('desativado') >= 0, e3);
+  check('desligar modo economico volta ao normal', !e3.eco && e3.ecoVal === false && e3.toast.indexOf('Eco mode disabled') >= 0, e3);
   await focusSel('[data-fid="set-animations"]');
   await press('enter');
   await sleep(150);
@@ -893,15 +913,15 @@ try {
   // toggle do resolvedor do YouTube
   await focusSel('[data-fid="set-ytResolver"]');
   const y0 = await ev("({enabled: FL.api.youtubeEnabled(), val: document.getElementById('set-val-ytResolver').textContent})");
-  check('Ajustes mostram resolvedor do YouTube desligado no modo sem helper', y0.enabled === false && y0.val.indexOf('Desligado') >= 0, y0);
+  check('Ajustes mostram resolvedor do YouTube desligado no modo sem helper', y0.enabled === false && y0.val.indexOf('Off') >= 0, y0);
   await press('enter');
   await sleep(250);
   const y1 = await ev("({cfg: FL_CONFIG.ytResolver, enabled: FL.api.youtubeEnabled(), val: document.getElementById('set-val-ytResolver').textContent, saved: JSON.parse(localStorage.getItem('fl:v1:settings') || '{}').ytResolver})");
-  check('toggle do resolvedor liga YouTube em runtime e salva override', y1.cfg === true && y1.enabled === true && y1.val.indexOf('Ligado') >= 0 && y1.saved === true, y1);
+  check('toggle do resolvedor liga YouTube em runtime e salva override', y1.cfg === true && y1.enabled === true && y1.val.indexOf('On') >= 0 && y1.saved === true, y1);
   await press('enter');
   await sleep(250);
   const y2 = await ev("({cfg: FL_CONFIG.ytResolver, enabled: FL.api.youtubeEnabled(), val: document.getElementById('set-val-ytResolver').textContent})");
-  check('toggle do resolvedor desliga YouTube em runtime', y2.cfg === false && y2.enabled === false && y2.val.indexOf('Desligado') >= 0, y2);
+  check('toggle do resolvedor desliga YouTube em runtime', y2.cfg === false && y2.enabled === false && y2.val.indexOf('Off') >= 0, y2);
   await ev("FL.settings.reset(); true");
   await sleep(150);
 
@@ -920,7 +940,7 @@ try {
   await waitFor("__famelack.state.list.q === '1080' && document.querySelectorAll('#ch-grid .ch-card').length", 5000, 'filtro 1080p');
   await sleep(250);
   const tf1 = await ev("(function(){ var L=__famelack.state.list; var cards=Array.from(document.querySelectorAll('#ch-grid .ch-card .card-meta .q')).slice(0,30).map(function(e){return e.textContent;}); return {q:L.q, sort:L.sort, view:L.view.length, total:L.channels.length, all1080:L.view.every(function(c){return FL.api.qualityRank(c)>=1000;}), nBadges: cards.length, sub: document.getElementById('view-sub').textContent, fid: FL.nav.currentFid(), active: document.querySelector('[data-fid=\"lf-1080\"]').classList.contains('active')}; })()");
-  check('filtro 1080p+ reduz a lista, subtitulo mostra X de Y e foco fica no chip', tf1.q === '1080' && tf1.view < tf1.total && tf1.view > 0 && tf1.all1080 && tf1.sub.indexOf(' de ') >= 0 && tf1.fid === 'lf-1080' && tf1.active && tf1.nBadges === 30, tf1);
+  check('filtro 1080p+ reduz a lista, subtitulo mostra X de Y e foco fica no chip', tf1.q === '1080' && tf1.view < tf1.total && tf1.view > 0 && tf1.all1080 && tf1.sub.indexOf(' of ') >= 0 && tf1.fid === 'lf-1080' && tf1.active && tf1.nBadges === 30, tf1);
   await shot('24-list-filtros');
 
   // zapping dentro da lista filtrada
@@ -949,8 +969,8 @@ try {
   await focusSel('[data-fid="ls-az"]');
   await press('enter');
   await sleep(300);
-  const tf4 = await ev("(function(){ var v=__famelack.state.list.view; return {sort:__famelack.state.list.sort, ok: v.length>2 && v[0].name.localeCompare(v[1].name,'pt-BR')<=0 && v[1].name.localeCompare(v[2].name,'pt-BR')<=0}; })()");
-  check('ordem A–Z ordena a lista em pt-BR', tf4.sort === 'az' && tf4.ok, tf4);
+  const tf4 = await ev("(function(){ var v=__famelack.state.list.view; return {sort:__famelack.state.list.sort, ok: v.length>2 && v[0].name.localeCompare(v[1].name,'en-US')<=0 && v[1].name.localeCompare(v[2].name,'en-US')<=0}; })()");
+  check('ordem A–Z ordena a lista em en-US', tf4.sort === 'az' && tf4.ok, tf4);
   await focusSel('[data-fid="lf-all"]');
   await press('enter');
   await sleep(200);
@@ -958,7 +978,7 @@ try {
   await press('enter');
   await sleep(300);
   const tf5 = await ev("({q:__famelack.state.list.q, sort:__famelack.state.list.sort, same: __famelack.state.list.view.length === __famelack.state.list.channels.length, sub: document.getElementById('view-sub').textContent, fid: FL.nav.currentFid()})");
-  check('Todos + Padrão restauram a lista completa', tf5.q === 'all' && tf5.sort === 'default' && tf5.same && tf5.fid === 'ls-default' && tf5.sub.indexOf(' de ') < 0, tf5);
+  check('Todos + Padrão restauram a lista completa', tf5.q === 'all' && tf5.sort === 'default' && tf5.same && tf5.fid === 'ls-default' && tf5.sub.indexOf(' of ') < 0, tf5);
 
   /* ---------- preferir maior qualidade (fonte) ---------- */
   await waitFor("window.FL_QUALITY && window.FL_QUALITY.tv", 8000, 'qualidade TV carregada');
@@ -968,7 +988,7 @@ try {
   await ev("FL.player.play({playlist:[{id:'q-test', name:'Canal Qualidade', country:'br', languages:[], streams:['" + qUrl1 + "','" + qUrl2 + "'], youtube:[], geo:false}], index:0, mode:'tv', context:'Teste'}); true");
   await waitFor("window.__mockLog.indexOf('avplay.open " + qUrl2 + "') >= 0 && document.getElementById('pl-spinner').classList.contains('hidden')", 8000, 'preferQuality 1080p primeiro');
   const pq1 = await ev("({src: document.getElementById('pl-src').textContent, pref: FL.player.getDiagnostics().settings.preferQuality})");
-  check('preferir maior qualidade tenta a fonte 1080p antes da 720p', pq1.src.indexOf('Fonte 1 de 2') === 0 && pq1.src.indexOf('1080p') >= 0 && pq1.pref === true, pq1);
+  check('preferir maior qualidade tenta a fonte 1080p antes da 720p', pq1.src.indexOf('Source 1 of 2') === 0 && pq1.src.indexOf('1080p') >= 0 && pq1.pref === true, pq1);
   const pqStream = await ev("(function(){ var s = window.__mockLog; var io = s.findIndex(function(l){ return l === 'avplay.open " + qUrl2 + "'; }); var ip = s.indexOf('avplay.prepare " + qUrl2 + "', io); var is = s.indexOf('avplay.stream ADAPTIVE_INFO=STARTBITRATE=HIGHEST', io); return { io: io, ip: ip, is: is }; })()");
   check('preferir maior qualidade pede ao AVPlay STARTBITRATE=HIGHEST em HLS/MPD (depois do open, antes do prepare)', pqStream.is > pqStream.io && pqStream.ip > pqStream.is, pqStream);
   await exitPlayer();
@@ -979,7 +999,7 @@ try {
   await ev("FL.player.play({playlist:[{id:'q-test', name:'Canal Qualidade', country:'br', languages:[], streams:['" + qUrl1 + "','" + qUrl2 + "'], youtube:[], geo:false}], index:0, mode:'tv', context:'Teste'}); true");
   await waitFor("window.__mockLog.filter(function(l){return l === 'avplay.open " + qUrl1 + "';}).length > " + beforeAff + " && document.getElementById('pl-spinner').classList.contains('hidden')", 8000, 'afinidade vence preferQuality');
   const pq2 = await ev("document.getElementById('pl-src').textContent");
-  check('afinidade da ultima fonte boa continua vencendo o preferir qualidade', pq2.indexOf('Fonte 1 de 2') === 0 && pq2.indexOf('720p') >= 0, pq2);
+  check('afinidade da ultima fonte boa continua vencendo o preferir qualidade', pq2.indexOf('Source 1 of 2') === 0 && pq2.indexOf('720p') >= 0, pq2);
   await exitPlayer();
   await sleep(250);
 
@@ -989,7 +1009,7 @@ try {
   await ev("FL.player.play({playlist:[{id:'q-test', name:'Canal Qualidade', country:'br', languages:[], streams:['" + qUrl1 + "','" + qUrl2 + "'], youtube:[], geo:false}], index:0, mode:'tv', context:'Teste'}); true");
   await waitFor("window.__mockLog.filter(function(l){return l === 'avplay.open " + qUrl1 + "';}).length > " + beforeOff + " && document.getElementById('pl-spinner').classList.contains('hidden')", 8000, 'ordem padrao');
   const pq3 = await ev("document.getElementById('pl-src').textContent");
-  check('com preferir qualidade desligado a ordem do catalogo permanece (720p primeiro)', pq3.indexOf('Fonte 1 de 2') === 0 && pq3.indexOf('720p') >= 0, pq3);
+  check('com preferir qualidade desligado a ordem do catalogo permanece (720p primeiro)', pq3.indexOf('Source 1 of 2') === 0 && pq3.indexOf('720p') >= 0, pq3);
   const streamsOff = await ev("window.__mockLog.filter(function(l){return l.indexOf('avplay.stream ') === 0;}).length");
   check('com preferir qualidade desligado o AVPlay nao recebe STARTBITRATE=HIGHEST', streamsOff === streamsBeforeOff, { before: streamsBeforeOff, after: streamsOff });
   await exitPlayer();
@@ -1005,7 +1025,7 @@ try {
   await press('right');
   await sleep(150);
   const t0 = await ev("({sleepFocused: document.getElementById('pl-act-sleep').classList.contains('focused'), infoFocused: document.getElementById('pl-act-info').classList.contains('focused'), label: document.getElementById('pl-act-sleep-label').textContent})");
-  check('◀ ▶ percorre as acoes do overlay ate Dormir', t0.sleepFocused && !t0.infoFocused && t0.label === 'Dormir', t0);
+  check('◀ ▶ percorre as acoes do overlay ate Dormir', t0.sleepFocused && !t0.infoFocused && t0.label === 'Sleep', t0);
   await press('enter');
   await sleep(200);
   const t1 = await ev("({open: !document.getElementById('pl-sleep').classList.contains('hidden'), items: document.querySelectorAll('#pl-sleep-list .pl-pick-item').length, focused: document.querySelector('#pl-sleep-list .pl-pick-item.focused') ? document.querySelector('#pl-sleep-list .pl-pick-item.focused').getAttribute('data-sl') : ''})");
@@ -1017,7 +1037,7 @@ try {
   await waitFor("document.getElementById('pl-sleep').classList.contains('hidden')", 3000, 'aplicar timer');
   await sleep(250);
   const t2 = await ev("({active: FL.sleep.isActive(), min: FL.sleep.remainingMin(), label: document.getElementById('pl-act-sleep-label').textContent, on: document.getElementById('pl-act-sleep').classList.contains('on'), toast: document.getElementById('pl-toast').textContent, chosen: FL.sleep.chosenMin()})");
-  check('escolher 15 min ativa o timer, rotulo vira Dormir 15 min e mostra toast', t2.active && t2.chosen === 15 && t2.min === 15 && t2.label === 'Dormir 15 min' && t2.on && t2.toast.indexOf('Timer: 15 min') >= 0, t2);
+  check('escolher 15 min ativa o timer, rotulo vira Dormir 15 min e mostra toast', t2.active && t2.chosen === 15 && t2.min === 15 && t2.label === 'Sleep 15 min' && t2.on && t2.toast.indexOf('Timer: 15 min') >= 0, t2);
   await press('enter');
   await sleep(200);
   const t3 = await ev("({open: !document.getElementById('pl-sleep').classList.contains('hidden'), focused: document.querySelector('#pl-sleep-list .pl-pick-item.focused').getAttribute('data-sl')})");
@@ -1027,13 +1047,13 @@ try {
   await press('enter');
   await sleep(250);
   const t4 = await ev("({active: FL.sleep.isActive(), label: document.getElementById('pl-act-sleep-label').textContent, on: document.getElementById('pl-act-sleep').classList.contains('on'), toast: document.getElementById('pl-toast').textContent})");
-  check('Desligado cancela o timer e o rotulo volta a Dormir', !t4.active && t4.label === 'Dormir' && !t4.on && t4.toast.indexOf('cancelado') >= 0, t4);
+  check('Desligado cancela o timer e o rotulo volta a Dormir', !t4.active && t4.label === 'Sleep' && !t4.on && t4.toast.indexOf('Timer cancelled') >= 0, t4);
 
   await ev("window.webapis.avplay.getVideoBitrate = function(){ return 5120000; }; true");
   await press('info');
   await sleep(250);
   const d1 = await ev("({diag: FL.player.getDiagnostics(), hidden: document.getElementById('pl-diag').classList.contains('hidden'), text: document.getElementById('pl-diag').textContent, ui: document.getElementById('player-root').classList.contains('ui-visible')})");
-  check('Info abre o diagnostico com backend, host, fonte, bitrate e ajustes', !d1.hidden && d1.diag.open && d1.text.indexOf('Diagnóstico') >= 0 && d1.text.indexOf('AVPlay (hardware)') >= 0 && d1.text.indexOf('cdn.example') >= 0 && d1.text.indexOf('Fonte 1 de 1') >= 0 && d1.text.indexOf('5120000 bps') >= 0 && d1.text.indexOf('stream ?') < 0 && d1.diag.live === null && d1.diag.backend === 'avplay' && d1.diag.host === 'cdn.example' && d1.diag.state === 'tocando' && d1.diag.watchdogMs === 9000, { open: d1.diag.open, backend: d1.diag.backend, host: d1.diag.host, state: d1.diag.state, watchdogMs: d1.diag.watchdogMs, live: d1.diag.live, text: d1.text.slice(0, 260) });
+  check('Info abre o diagnostico com backend, host, fonte, bitrate e ajustes', !d1.hidden && d1.diag.open && d1.text.indexOf('Diagnostics') >= 0 && d1.text.indexOf('AVPlay (hardware)') >= 0 && d1.text.indexOf('cdn.example') >= 0 && d1.text.indexOf('Source 1 of 1') >= 0 && d1.text.indexOf('5120000 bps') >= 0 && d1.text.indexOf('stream ?') < 0 && d1.diag.live === null && d1.diag.backend === 'avplay' && d1.diag.host === 'cdn.example' && d1.diag.state === 'tocando' && d1.diag.watchdogMs === 9000, { open: d1.diag.open, backend: d1.diag.backend, host: d1.diag.host, state: d1.diag.state, watchdogMs: d1.diag.watchdogMs, live: d1.diag.live, text: d1.text.slice(0, 260) });
   await shot('26-player-diagnostico');
   await ev("window.__diagNode = document.querySelector('#pl-diag .diag-v'); true");
   await sleep(5600);
@@ -1072,7 +1092,7 @@ try {
   await sleep(250);
   const uiInfo = await ev("({clock: document.getElementById('pl-clock').textContent, next: document.getElementById('pl-next').textContent, prev: document.getElementById('pl-prev').textContent, prevHidden: document.getElementById('pl-prev').classList.contains('hidden'), nextHidden: document.getElementById('pl-next').classList.contains('hidden'), btnBg: getComputedStyle(document.getElementById('pl-act-info')).backgroundColor, now: (function(){ var d=new Date(); var h=d.getHours(), m=d.getMinutes(); return (h<10?'0':'')+h+':'+(m<10?'0':'')+m; })()})");
   const bgAlpha = parseFloat(((uiInfo.btnBg.match(/rgba?\(([^)]+)\)/) || ['', ''])[1].split(',')[3] || '1'));
-  check('overlay mostra relogio HH:MM e os canais que + e - vao abrir (proximo B, anterior C circular)', /^\d{2}:\d{2}$/.test(uiInfo.clock) && uiInfo.clock === uiInfo.now && !uiInfo.nextHidden && !uiInfo.prevHidden && uiInfo.next === 'Próximo (+): Canal B' && uiInfo.prev === 'Anterior (−): Canal C', uiInfo);
+  check('overlay mostra relogio HH:MM e os canais que + e - vao abrir (proximo B, anterior C circular)', /^\d{2}:\d{2}$/.test(uiInfo.clock) && uiInfo.clock === uiInfo.now && !uiInfo.nextHidden && !uiInfo.prevHidden && uiInfo.next === 'Next (+): Canal B' && uiInfo.prev === 'Previous (−): Canal C', uiInfo);
   check('botoes de acao do overlay ficam menos transparentes (alpha >= 0.85)', bgAlpha >= 0.85 && uiInfo.btnBg.indexOf('9, 15, 33') >= 0, { bg: uiInfo.btnBg, alpha: bgAlpha });
   await press('enter');
   await waitFor("!document.getElementById('pl-sources').classList.contains('hidden')", 3000, 'painel fontes canais');
@@ -1084,11 +1104,11 @@ try {
   check('ao alternar canal o streaming anterior e parado/fechado antes de abrir o novo (callback sincrono antigo ignorado)', order.iOpen >= 0 && order.iClose >= 0 && order.iStop >= 0 && order.iStop < order.iOpen && order.iClose < order.iOpen && order.fireLeft === false && order.title === 'Canal C' && order.active && order.errHidden, order);
   const ch1 = await ev("({title: document.getElementById('pl-title').textContent, active: FL.player.isActive(), panel: !document.getElementById('pl-sources').classList.contains('hidden'), prev: document.getElementById('pl-prev').textContent, next: document.getElementById('pl-next').textContent})");
   check('ChannelDown (codigo alternativo do controle) troca de canal mesmo com painel de fontes aberto', ch1.active && ch1.title === 'Canal C' && !ch1.panel, ch1);
-  check('rotulos de anterior/proximo acompanham a troca para o Canal C (volta circular)', ch1.prev === 'Anterior (−): Canal B' && ch1.next === 'Próximo (+): Canal A', ch1);
+  check('rotulos de anterior/proximo acompanham a troca para o Canal C (volta circular)', ch1.prev === 'Previous (−): Canal B' && ch1.next === 'Next (+): Canal A', ch1);
   await press('chup');
   await sleep(700);
   const ch2 = await ev("({title: document.getElementById('pl-title').textContent, active: FL.player.isActive(), prev: document.getElementById('pl-prev').textContent, next: document.getElementById('pl-next').textContent})");
-  check('ChannelUp padrao (427) alterna para o proximo canal (volta ao Canal A)', ch2.active && ch2.title === 'Canal A' && ch2.prev === 'Anterior (−): Canal C' && ch2.next === 'Próximo (+): Canal B', ch2);
+  check('ChannelUp padrao (427) alterna para o proximo canal (volta ao Canal A)', ch2.active && ch2.title === 'Canal A' && ch2.prev === 'Previous (−): Canal C' && ch2.next === 'Next (+): Canal B', ch2);
   await exitPlayer();
   await sleep(200);
 
@@ -1099,26 +1119,26 @@ try {
   await waitFor("FL.player.isActive() && document.getElementById('pl-spinner').classList.contains('hidden')", 8000, 'player live info');
   await sleep(300);
   const live1 = await ev("({src: document.getElementById('pl-src').textContent, live: FL.player.getDiagnostics().live})");
-  check('rodape mostra a qualidade real do video (1080p) em vez do catalogo (548p)', live1.src === 'Fonte 1 de 1 • 1080p' && live1.live && live1.live.quality === '1080p' && live1.live.width === 1920 && live1.live.height === 1080 && live1.live.codec === 'H264' && live1.live.bitrate === 477000 && live1.live.audio && live1.live.audio.codec === 'AACL' && live1.live.audio.bitrate === 96000 && live1.live.source === 'avplay', live1);
+  check('rodape mostra a qualidade real do video (1080p) em vez do catalogo (548p)', live1.src === 'Source 1 of 1 • 1080p' && live1.live && live1.live.quality === '1080p' && live1.live.width === 1920 && live1.live.height === 1080 && live1.live.codec === 'H264' && live1.live.bitrate === 477000 && live1.live.audio && live1.live.audio.codec === 'AACL' && live1.live.audio.bitrate === 96000 && live1.live.source === 'avplay', live1);
   const liveNext = await ev("({hidden: document.getElementById('pl-next').classList.contains('hidden'), text: document.getElementById('pl-next').textContent, prevHidden: document.getElementById('pl-prev').classList.contains('hidden'), prevText: document.getElementById('pl-prev').textContent, clock: document.getElementById('pl-clock').textContent})");
   check('playlist com um unico item esconde anterior/proximo e mantem o relogio', liveNext.hidden && liveNext.text === '' && liveNext.prevHidden && liveNext.prevText === '' && /^\d{2}:\d{2}$/.test(liveNext.clock), liveNext);
   await press('enter');
   await sleep(250);
   const livePanel = await ev("({open: !document.getElementById('pl-sources').classList.contains('hidden'), badge: document.querySelector('#pl-src-list .pl-src-item .q') ? document.querySelector('#pl-src-list .pl-src-item .q').textContent : '', hint: document.querySelector('#pl-sources .pl-src-hint').textContent})");
-  check('painel de fontes mostra a qualidade real na fonte tocando e avisa que o selo e catalogo', livePanel.open && livePanel.badge === '1080p' && livePanel.hint.indexOf('catálogo') >= 0, livePanel);
+  check('painel de fontes mostra a qualidade real na fonte tocando e avisa que o selo e catalogo', livePanel.open && livePanel.badge === '1080p' && livePanel.hint.indexOf('catalog') >= 0, livePanel);
   await press('back');
   await sleep(200);
   await press('info');
   await sleep(300);
   const live2 = await ev("({text: document.getElementById('pl-diag').textContent, live: FL.player.getDiagnostics().live})");
-  check('diagnostico mostra Transmissao real (1080p, 1920×1080, H264, 477 kbps, audio AACL) sem Catalogo/Timer/Ajustes', live2.text.indexOf('Transmissão') >= 0 && live2.text.indexOf('1080p • 1920×1080 • H264 • 477 kbps (AVPlay)') >= 0 && live2.text.indexOf('Áudio') >= 0 && live2.text.indexOf('AACL • 96 kbps • estéreo (2 ch) • pt') >= 0 && live2.text.indexOf('Catálogo') < 0 && live2.text.indexOf('Timer de sono') < 0 && live2.text.indexOf('Ajustes') < 0 && live2.text.indexOf('stream ?') < 0, { hasLive: live2.text.indexOf('1080p • 1920×1080') >= 0, noCat: live2.text.indexOf('Catálogo') < 0, noSleep: live2.text.indexOf('Timer de sono') < 0, noSet: live2.text.indexOf('Ajustes') < 0, snippet: live2.text.slice(0, 420) });
-  check('diagnostico separa a contagem de faixas (2 de audio, 2 de legenda) dos canais de som da faixa (estereo 2 ch)', live2.text.indexOf('Faixas2 de áudio • 2 de legenda') >= 0 && live2.text.indexOf('AACL • 96 kbps • estéreo (2 ch) • pt') >= 0, { hasFaixas: live2.text.indexOf('2 de áudio') >= 0, hasEstereo: live2.text.indexOf('estéreo (2 ch)') >= 0 });
-  check('diagnostico mostra Faixas video e Getters sem as linhas Eventos/Legenda', live2.text.indexOf('Faixas vídeo3 • 1080p 477k • 720p 1,6M • 480p 600k') >= 0 && live2.text.indexOf('GettersstreamInfo trackInfo') >= 0 && live2.text.indexOf('Eventos') < 0 && live2.text.indexOf('Legenda') < 0, { hasVars: live2.text.indexOf('Faixas vídeo') >= 0, hasGet: live2.text.indexOf('GettersstreamInfo trackInfo') >= 0, noEv: live2.text.indexOf('Eventos') < 0, noLeg: live2.text.indexOf('Legenda') < 0 });
+  check('diagnostico mostra Transmissao real (1080p, 1920×1080, H264, 477 kbps, audio AACL) sem Catalogo/Timer/Ajustes', live2.text.indexOf('Stream') >= 0 && live2.text.indexOf('1080p • 1920×1080 • H264 • 477 kbps (AVPlay)') >= 0 && live2.text.indexOf('Audio') >= 0 && live2.text.indexOf('AACL • 96 kbps • stereo (2 ch) • pt') >= 0 && live2.text.indexOf('Catalog') < 0 && live2.text.indexOf('Sleep timer') < 0 && live2.text.indexOf('Settings') < 0 && live2.text.indexOf('stream ?') < 0, { hasLive: live2.text.indexOf('1080p • 1920×1080') >= 0, noCat: live2.text.indexOf('Catalog') < 0, noSleep: live2.text.indexOf('Sleep timer') < 0, noSet: live2.text.indexOf('Settings') < 0, snippet: live2.text.slice(0, 420) });
+  check('diagnostico separa a contagem de faixas (2 de audio, 2 de legenda) dos canais de som da faixa (estereo 2 ch)', live2.text.indexOf('Tracks2 audio • 2 subtitle') >= 0 && live2.text.indexOf('AACL • 96 kbps • stereo (2 ch) • pt') >= 0, { hasFaixas: live2.text.indexOf('2 audio') >= 0, hasEstereo: live2.text.indexOf('stereo (2 ch)') >= 0 });
+  check('diagnostico mostra Faixas video e Getters sem as linhas Eventos/Legenda', live2.text.indexOf('Video tracks3 • 1080p 477k • 720p 1.6M • 480p 600k') >= 0 && live2.text.indexOf('GettersstreamInfo trackInfo') >= 0 && live2.text.indexOf('Events') < 0 && live2.text.indexOf('Subtitles') < 0, { hasVars: live2.text.indexOf('Video tracks') >= 0, hasGet: live2.text.indexOf('GettersstreamInfo trackInfo') >= 0, noEv: live2.text.indexOf('Events') < 0, noLeg: live2.text.indexOf('Subtitles') < 0 });
   await shot('28-player-transmissao-real');
   await ev("window.__liveHeight = 720; window.webapis.avplay._listener.onevent('PLAYER_MSG_RESOLUTION_CHANGED', ''); true");
   await sleep(120);
   const live3 = await ev("({src: document.getElementById('pl-src').textContent, live: FL.player.getDiagnostics().live, diag: document.getElementById('pl-diag').textContent})");
-  check('evento PLAYER_MSG_RESOLUTION_CHANGED atualiza na hora a informacao real (1080p -> 720p) no rodape e no diagnostico', live3.live && live3.live.quality === '720p' && live3.live.width === 1280 && live3.live.height === 720 && live3.src === 'Fonte 1 de 1 • 720p' && live3.diag.indexOf('720p • 1280×720') >= 0, { src: live3.src, live: live3.live, has720: live3.diag.indexOf('720p • 1280×720') >= 0 });
+  check('evento PLAYER_MSG_RESOLUTION_CHANGED atualiza na hora a informacao real (1080p -> 720p) no rodape e no diagnostico', live3.live && live3.live.quality === '720p' && live3.live.width === 1280 && live3.live.height === 720 && live3.src === 'Source 1 of 1 • 720p' && live3.diag.indexOf('720p • 1280×720') >= 0, { src: live3.src, live: live3.live, has720: live3.diag.indexOf('720p • 1280×720') >= 0 });
 
   // rebuffering no meio da reproducao: conta no diagnostico e mede o tempo
   await ev("window.webapis.avplay._listener.onbufferingstart(); true");
@@ -1126,7 +1146,7 @@ try {
   await ev("window.webapis.avplay._listener.onbufferingcomplete(); true");
   await sleep(120);
   const reb1 = await ev("({d: FL.player.getDiagnostics(), text: document.getElementById('pl-diag').textContent})");
-  check('diagnostico mostra Abertura, Rede e mede Rebuffering no meio da reproducao (1 rebuffer, tempo > 0)', reb1.d.openMs >= 0 && reb1.d.rebufCount === 1 && reb1.d.rebufMs >= 100 && reb1.text.indexOf('Abertura') >= 0 && reb1.text.indexOf('Rede') >= 0 && reb1.text.indexOf('Rebuffer') >= 0, { openMs: reb1.d.openMs, rebufCount: reb1.d.rebufCount, rebufMs: reb1.d.rebufMs, hasRows: reb1.text.indexOf('Abertura') >= 0 && reb1.text.indexOf('Rede') >= 0 && reb1.text.indexOf('Rebuffer') >= 0 });
+  check('diagnostico mostra Abertura, Rede e mede Rebuffering no meio da reproducao (1 rebuffer, tempo > 0)', reb1.d.openMs >= 0 && reb1.d.rebufCount === 1 && reb1.d.rebufMs >= 100 && reb1.text.indexOf('Open time') >= 0 && reb1.text.indexOf('Network') >= 0 && reb1.text.indexOf('Rebuffer') >= 0, { openMs: reb1.d.openMs, rebufCount: reb1.d.rebufCount, rebufMs: reb1.d.rebufMs, hasRows: reb1.text.indexOf('Open time') >= 0 && reb1.text.indexOf('Network') >= 0 && reb1.text.indexOf('Rebuffer') >= 0 });
 
   // seletor de audio (faixas informadas pelo AVPlay)
   await press('info'); // fecha diagnostico
@@ -1141,7 +1161,7 @@ try {
   await press('enter');
   await sleep(250);
   const audPanel = await ev("({open: !document.getElementById('pl-audio').classList.contains('hidden'), items: document.querySelectorAll('#pl-audio-list .pl-pick-item').length, focused: document.querySelector('#pl-audio-list .pl-pick-item.focused') ? document.querySelector('#pl-audio-list .pl-pick-item.focused').getAttribute('data-ai') : '', labels: Array.from(document.querySelectorAll('#pl-audio-list .pick-label')).map(function(e){return e.textContent;}), current: document.querySelectorAll('#pl-audio-list .now').length, title: document.getElementById('pl-audio-chan').textContent})");
-  check('acao Audio abre seletor com as 2 faixas (Portugues/AACL atual e Ingles/AC3)', audFocus && audPanel.open && audPanel.items === 2 && audPanel.focused === '0' && audPanel.current === 1 && audPanel.labels[0].indexOf('Português') >= 0 && audPanel.labels[0].indexOf('AACL') >= 0 && audPanel.labels[1].indexOf('Inglês') >= 0 && audPanel.labels[1].indexOf('AC3') >= 0 && audPanel.title === 'Canal Live', audPanel);
+  check('acao Audio abre seletor com as 2 faixas (Portugues/AACL atual e Ingles/AC3)', audFocus && audPanel.open && audPanel.items === 2 && audPanel.focused === '0' && audPanel.current === 1 && audPanel.labels[0].indexOf('Portuguese') >= 0 && audPanel.labels[0].indexOf('AACL') >= 0 && audPanel.labels[1].indexOf('English') >= 0 && audPanel.labels[1].indexOf('AC3') >= 0 && audPanel.title === 'Canal Live', audPanel);
   await shot('29-player-audio');
   await press('down');
   await sleep(150);
@@ -1151,7 +1171,7 @@ try {
   await waitFor("document.getElementById('pl-audio').classList.contains('hidden')", 3000, 'aplicar audio');
   await sleep(450);
   const audApply = await ev("({log: window.__audioLog, live: FL.player.getDiagnostics().live, toast: document.getElementById('pl-toast').textContent, ui: document.getElementById('player-root').classList.contains('ui-visible')})");
-  check('OK aplica a faixa via setSelectTrack(AUDIO, 2) e atualiza a informacao real (AC3/Ingles/384 kbps/6 canais)', audApply.log.indexOf('AUDIO:2') >= 0 && audApply.live && audApply.live.audio && audApply.live.audio.codec === 'AC3' && audApply.live.audio.language === 'eng' && audApply.live.audio.bitrate === 384000 && audApply.live.audio.channels === '6' && audApply.toast.indexOf('Áudio:') >= 0 && audApply.toast.indexOf('Inglês') >= 0 && audApply.ui, audApply);
+  check('OK aplica a faixa via setSelectTrack(AUDIO, 2) e atualiza a informacao real (AC3/Ingles/384 kbps/6 canais)', audApply.log.indexOf('AUDIO:2') >= 0 && audApply.live && audApply.live.audio && audApply.live.audio.codec === 'AC3' && audApply.live.audio.language === 'eng' && audApply.live.audio.bitrate === 384000 && audApply.live.audio.channels === '6' && audApply.toast.indexOf('Audio:') >= 0 && audApply.toast.indexOf('English') >= 0 && audApply.ui, audApply);
   await press('info');
   await sleep(220);
   const audDiagText = await ev("document.getElementById('pl-diag').textContent");
@@ -1161,7 +1181,7 @@ try {
   await press('enter'); // reabre seletor de audio (foco continua na acao Audio)
   await sleep(250);
   const audReopen = await ev("({open: !document.getElementById('pl-audio').classList.contains('hidden'), focused: document.querySelector('#pl-audio-list .pl-pick-item.focused') ? document.querySelector('#pl-audio-list .pl-pick-item.focused').getAttribute('data-ai') : '', currentLabel: document.querySelector('#pl-audio-list .pl-pick-item .now') ? document.querySelector('#pl-audio-list .pl-pick-item .now').parentNode.querySelector('.pick-label').textContent : ''})");
-  check('ao reabrir, o seletor foca a faixa atual (Ingles/AC3)', audReopen.open && audReopen.focused === '1' && audReopen.currentLabel.indexOf('Inglês') >= 0, audReopen);
+  check('ao reabrir, o seletor foca a faixa atual (Ingles/AC3)', audReopen.open && audReopen.focused === '1' && audReopen.currentLabel.indexOf('English') >= 0, audReopen);
   await press('back');
   await sleep(200);
   // legendas (faixas TEXT informadas pelo AVPlay)
@@ -1171,7 +1191,7 @@ try {
   await press('enter');
   await sleep(250);
   const subPanel = await ev("({open: !document.getElementById('pl-subs').classList.contains('hidden'), items: document.querySelectorAll('#pl-subs-list .pl-pick-item').length, focused: document.querySelector('#pl-subs-list .pl-pick-item.focused') ? document.querySelector('#pl-subs-list .pl-pick-item.focused').getAttribute('data-ti') : '', labels: Array.from(document.querySelectorAll('#pl-subs-list .pick-label')).map(function(e){return e.textContent;}), current: document.querySelectorAll('#pl-subs-list .now').length, currentLabel: document.querySelector('#pl-subs-list .pl-pick-item .now') ? document.querySelector('#pl-subs-list .pl-pick-item .now').parentNode.querySelector('.pick-label').textContent : '', title: document.getElementById('pl-subs-chan').textContent})");
-  check('acao Legenda abre seletor com Desligada (atual) + 2 faixas (Portugues/Ingles)', subFocus.focused && !subFocus.hidden && subPanel.open && subPanel.items === 3 && subPanel.focused === '0' && subPanel.current === 1 && subPanel.currentLabel === 'Desligada' && subPanel.labels[1].indexOf('Português') >= 0 && subPanel.labels[1].indexOf('TTML') >= 0 && subPanel.labels[2].indexOf('Inglês') >= 0 && subPanel.title === 'Canal Live', { subFocus, subPanel });
+  check('acao Legenda abre seletor com Desligada (atual) + 2 faixas (Portugues/Ingles)', subFocus.focused && !subFocus.hidden && subPanel.open && subPanel.items === 3 && subPanel.focused === '0' && subPanel.current === 1 && subPanel.currentLabel === 'Off' && subPanel.labels[1].indexOf('Portuguese') >= 0 && subPanel.labels[1].indexOf('TTML') >= 0 && subPanel.labels[2].indexOf('English') >= 0 && subPanel.title === 'Canal Live', { subFocus, subPanel });
   await shot('30-player-legenda');
   await press('down');
   await sleep(120);
@@ -1183,11 +1203,11 @@ try {
   await waitFor("document.getElementById('pl-subs').classList.contains('hidden')", 3000, 'aplicar legenda');
   await sleep(450);
   const subApply = await ev("({log: window.__audioLog, silent: window.webapis.avplay._silent, toast: document.getElementById('pl-toast').textContent, ui: document.getElementById('player-root').classList.contains('ui-visible')})");
-  check('OK em uma legenda chama setSelectTrack(TEXT, 4) e setSilentSubtitle(false), mostra toast', subApply.log.indexOf('TEXT:4') >= 0 && subApply.silent === false && subApply.toast.indexOf('Legenda:') >= 0 && subApply.toast.indexOf('Inglês') >= 0 && subApply.ui, subApply);
+  check('OK em uma legenda chama setSelectTrack(TEXT, 4) e setSilentSubtitle(false), mostra toast', subApply.log.indexOf('TEXT:4') >= 0 && subApply.silent === false && subApply.toast.indexOf('Subtitle:') >= 0 && subApply.toast.indexOf('English') >= 0 && subApply.ui, subApply);
   await press('info');
   await sleep(220);
   const subDiagText = await ev("document.getElementById('pl-diag').textContent");
-  check('diagnostico nao mostra mais a linha Legenda apos escolher a legenda', subDiagText.indexOf('Legenda 2') < 0 && subDiagText.indexOf('Legenda') < 0, { has: subDiagText.indexOf('Legenda') >= 0 });
+  check('diagnostico nao mostra mais a linha Legenda apos escolher a legenda', subDiagText.indexOf('Subtitle 2') < 0 && subDiagText.indexOf('Subtitles') < 0, { has: subDiagText.indexOf('Subtitles') >= 0 });
   await press('back');
   await sleep(200);
   await press('enter'); // reabre seletor de legenda (foco continua em Legenda)
@@ -1203,18 +1223,18 @@ try {
   await waitFor("document.getElementById('pl-subs').classList.contains('hidden')", 3000, 'desligar legenda');
   await sleep(300);
   const subOff = await ev("({focused: window.__subOffFocus, log: window.__audioLog, silent: window.webapis.avplay._silent, toast: document.getElementById('pl-toast').textContent})");
-  check('Desligada chama setSilentSubtitle(true) e mostra toast', subOff.focused === '0' && subOff.silent === true && subOff.log.indexOf('TEXT:-1') < 0 && subOff.toast.indexOf('Legendas desligadas') >= 0, subOff);
+  check('Desligada chama setSilentSubtitle(true) e mostra toast', subOff.focused === '0' && subOff.silent === true && subOff.log.indexOf('TEXT:-1') < 0 && subOff.toast.indexOf('Subtitles off') >= 0, subOff);
   await press('enter'); // reabre: foco deve estar em Desligada
   await sleep(220);
   const subOffReopen = await ev("({open: !document.getElementById('pl-subs').classList.contains('hidden'), focused: document.querySelector('#pl-subs-list .pl-pick-item.focused') ? document.querySelector('#pl-subs-list .pl-pick-item.focused').getAttribute('data-ti') : '', currentLabel: document.querySelector('#pl-subs-list .pl-pick-item .now') ? document.querySelector('#pl-subs-list .pl-pick-item .now').parentNode.querySelector('.pick-label').textContent : ''})");
-  check('ao reabrir apos desligar, o foco e o selo Atual ficam em Desligada', subOffReopen.open && subOffReopen.focused === '0' && subOffReopen.currentLabel === 'Desligada', subOffReopen);
+  check('ao reabrir apos desligar, o foco e o selo Atual ficam em Desligada', subOffReopen.open && subOffReopen.focused === '0' && subOffReopen.currentLabel === 'Off', subOffReopen);
   await press('down');
   await sleep(100);
   await press('enter');
   await waitFor("document.getElementById('pl-subs').classList.contains('hidden')", 3000, 'religar legenda');
   await sleep(220);
   const subRearm = await ev("({log: window.__mockLog.slice(-2), textLog: window.__audioLog, silent: window.webapis.avplay._silent, toast: document.getElementById('pl-toast').textContent})");
-  check('religar legenda rearma o renderizador nativo (silent true -> setSelectTrack TEXT:3 -> silent false)', subRearm.log.length === 2 && subRearm.log[0] === 'avplay.silentSubtitle true' && subRearm.log[1] === 'avplay.silentSubtitle false' && subRearm.textLog.indexOf('TEXT:3') >= 0 && subRearm.silent === false && subRearm.toast.indexOf('Legenda:') >= 0, subRearm);
+  check('religar legenda rearma o renderizador nativo (silent true -> setSelectTrack TEXT:3 -> silent false)', subRearm.log.length === 2 && subRearm.log[0] === 'avplay.silentSubtitle true' && subRearm.log[1] === 'avplay.silentSubtitle false' && subRearm.textLog.indexOf('TEXT:3') >= 0 && subRearm.silent === false && subRearm.toast.indexOf('Subtitle:') >= 0, subRearm);
   await press('back');
   await sleep(200);
 
@@ -1222,11 +1242,11 @@ try {
   await ev("window.webapis.avplay._listener.onevent('PLAYER_MSG_RESOLUTION_CHANGED', '854x480'); true");
   await sleep(120);
   const stale1 = await ev("({live: FL.player.getDiagnostics().live, src: document.getElementById('pl-src').textContent})");
-  check('eventData de resolucao (854x480) atualiza a transmissao mesmo com getCurrentStreamInfo ainda em 720p', stale1.live && stale1.live.quality === '480p' && stale1.live.width === 854 && stale1.live.height === 480 && stale1.live.origin === 'evento' && stale1.src === 'Fonte 1 de 1 • 480p', stale1);
+  check('eventData de resolucao (854x480) atualiza a transmissao mesmo com getCurrentStreamInfo ainda em 720p', stale1.live && stale1.live.quality === '480p' && stale1.live.width === 854 && stale1.live.height === 480 && stale1.live.origin === 'evento' && stale1.src === 'Source 1 of 1 • 480p', stale1);
   await press('info');
   await sleep(220);
   const staleDiag = await ev("document.getElementById('pl-diag').textContent");
-  check('diagnostico indica a resolucao vinda do evento (AVPlay • evento) sem a linha Eventos', staleDiag.indexOf('480p • 854×480') >= 0 && staleDiag.indexOf('AVPlay • evento') >= 0 && staleDiag.indexOf('Eventos') < 0, { has480: staleDiag.indexOf('480p • 854×480') >= 0, hasTag: staleDiag.indexOf('AVPlay • evento') >= 0, noEv: staleDiag.indexOf('Eventos') < 0 });
+  check('diagnostico indica a resolucao vinda do evento (AVPlay • evento) sem a linha Eventos', staleDiag.indexOf('480p • 854×480') >= 0 && staleDiag.indexOf('AVPlay • event') >= 0 && staleDiag.indexOf('Events') < 0, { has480: staleDiag.indexOf('480p • 854×480') >= 0, hasTag: staleDiag.indexOf('AVPlay • event') >= 0, noEv: staleDiag.indexOf('Events') < 0 });
   await press('back');
   await sleep(200);
   await ev("window.webapis.avplay._listener.onevent('PLAYER_MSG_RESOLUTION_CHANGED', '1280x720'); true");
@@ -1238,11 +1258,11 @@ try {
   await ev("window.__liveRawLock = [ { index: 0, type: 'VIDEO', extra_info: '{fourCC:\"H264\",Width:\"1920\",Height:\"1080\",Bit_rate:\" 477000\"}' }, { index: 1, type: 'AUDIO', extra_info: JSON.stringify({ fourCC: 'AACL', language: 'pt', channels: '2', sample_rate: '44100', bit_rate: '96000' }) } ]; window.webapis.avplay.getStreamingProperty = function(prop){ return prop === 'CURRENT_BANDWIDTH' ? '1600000' : ''; }; window.webapis.avplay._listener.onevent('PLAYER_MSG_BITRATE_CHANGE', ''); true");
   await waitFor("FL.player.getDiagnostics().live && FL.player.getDiagnostics().live.origin === 'banda' && FL.player.getDiagnostics().live.quality === '720p'", 6000, 'override banda apos estabilizar a base');
   const band1 = await ev("({live: FL.player.getDiagnostics().live, src: document.getElementById('pl-src').textContent})");
-  check('banda atual (1,6 Mbps) mapeia para a variante 720p/1600 kbps mesmo com getCurrentStreamInfo preso em 1080p', band1.live && band1.live.quality === '720p' && band1.live.width === 1280 && band1.live.height === 720 && band1.live.bitrate === 1600000 && band1.live.origin === 'banda' && band1.live.bandwidth === 1600000 && band1.src === 'Fonte 1 de 1 • 720p', band1);
+  check('banda atual (1,6 Mbps) mapeia para a variante 720p/1600 kbps mesmo com getCurrentStreamInfo preso em 1080p', band1.live && band1.live.quality === '720p' && band1.live.width === 1280 && band1.live.height === 720 && band1.live.bitrate === 1600000 && band1.live.origin === 'banda' && band1.live.bandwidth === 1600000 && band1.src === 'Source 1 of 1 • 720p', band1);
   await press('info');
   await sleep(220);
   const bandDiag = await ev("document.getElementById('pl-diag').textContent");
-  check('diagnostico mostra a banda atual (sem bruto) e a origem AVPlay • banda', bandDiag.indexOf('Banda1,6 Mbps') >= 0 && bandDiag.indexOf('720p • 1280×720') >= 0 && bandDiag.indexOf('AVPlay • banda') >= 0 && bandDiag.indexOf('bruto') < 0, { hasBand: bandDiag.indexOf('1,6 Mbps') >= 0, hasTag: bandDiag.indexOf('AVPlay • banda') >= 0, noRaw: bandDiag.indexOf('bruto') < 0 });
+  check('diagnostico mostra a banda atual (sem bruto) e a origem AVPlay • banda', bandDiag.indexOf('Bandwidth1.6 Mbps') >= 0 && bandDiag.indexOf('720p • 1280×720') >= 0 && bandDiag.indexOf('AVPlay • bandwidth') >= 0 && bandDiag.indexOf('raw') < 0, { hasBand: bandDiag.indexOf('1.6 Mbps') >= 0, hasTag: bandDiag.indexOf('AVPlay • bandwidth') >= 0, noRaw: bandDiag.indexOf('raw') < 0 });
   await press('back');
   await sleep(180);
   // banda muda para um valor que nao casa com nenhuma variante: o override 'banda' nao pode ficar preso
@@ -1264,7 +1284,7 @@ try {
   await ev("window.__totHeight = 480; window.webapis.avplay._listener.onevent('PLAYER_MSG_RESOLUTION_CHANGED', ''); true");
   await sleep(450);
   const tot1 = await ev("({live: FL.player.getDiagnostics().live, src: document.getElementById('pl-src').textContent, tele: FL.player.getDiagnostics().liveTelemetry})");
-  check('getTotalTrackInfo com 1 faixa de video dinamica atualiza a transmissao mesmo com getCurrentStreamInfo preso (origem faixas)', tot0.live && tot0.live.quality === '1080p' && tot0.live.origin === 'avplay' && tot1.live && tot1.live.quality === '480p' && tot1.live.width === 854 && tot1.live.height === 480 && tot1.live.origin === 'faixas' && tot1.src === 'Fonte 1 de 1 • 480p' && tot1.tele && tot1.tele.variants.length === 1 && tot1.tele.variants[0].height === 480, { before: tot0.live, after: tot1.live, src: tot1.src, variants: tot1.tele && tot1.tele.variants });
+  check('getTotalTrackInfo com 1 faixa de video dinamica atualiza a transmissao mesmo com getCurrentStreamInfo preso (origem faixas)', tot0.live && tot0.live.quality === '1080p' && tot0.live.origin === 'avplay' && tot1.live && tot1.live.quality === '480p' && tot1.live.width === 854 && tot1.live.height === 480 && tot1.live.origin === 'faixas' && tot1.src === 'Source 1 of 1 • 480p' && tot1.tele && tot1.tele.variants.length === 1 && tot1.tele.variants[0].height === 480, { before: tot0.live, after: tot1.live, src: tot1.src, variants: tot1.tele && tot1.tele.variants });
   await exitPlayer();
   await sleep(200);
   await ev("delete window.webapis.avplay.getCurrentStreamInfo; delete window.webapis.avplay.getTotalTrackInfo; delete window.__totHeight; true");
@@ -1275,7 +1295,7 @@ try {
   await ev("window.webapis.avplay._listener.onevent('PLAYER_MSG_BITRATE_CHANGE', ''); true");
   await sleep(1300);
   const kb1 = await ev("({live: FL.player.getDiagnostics().live, src: document.getElementById('pl-src').textContent})");
-  check('getVideoBitrate em kbps (2500) e convertido e mapeado para a variante 720p/2,5 Mbps (origem banda)', kb1.live && kb1.live.quality === '720p' && kb1.live.width === 1280 && kb1.live.height === 720 && kb1.live.bitrate === 2500000 && kb1.live.origin === 'banda' && kb1.src === 'Fonte 1 de 1 • 720p', { live: kb1.live, src: kb1.src });
+  check('getVideoBitrate em kbps (2500) e convertido e mapeado para a variante 720p/2,5 Mbps (origem banda)', kb1.live && kb1.live.quality === '720p' && kb1.live.width === 1280 && kb1.live.height === 720 && kb1.live.bitrate === 2500000 && kb1.live.origin === 'banda' && kb1.src === 'Source 1 of 1 • 720p', { live: kb1.live, src: kb1.src });
   await exitPlayer();
   await sleep(200);
   await ev("delete window.webapis.avplay.getVideoBitrate; delete window.webapis.avplay.getTotalTrackInfo; delete window.webapis.avplay.getCurrentStreamInfo; true");
@@ -1289,7 +1309,7 @@ try {
   await press('info');
   await sleep(220);
   const oneDiag = await ev("({text: document.getElementById('pl-diag').textContent, tracks: FL.player.getDiagnostics().audioTracksCount, hidden: document.getElementById('pl-diag').classList.contains('hidden')})");
-  check('canal com 1 faixa estereo mostra Faixas 1 de audio / 1 de legenda e Audio estereo (2 ch) no diagnostico', !oneDiag.hidden && oneDiag.tracks === 1 && oneDiag.text.indexOf('Faixas1 de áudio • 1 de legenda') >= 0 && oneDiag.text.indexOf('AACL • 128 kbps • estéreo (2 ch) • pt') >= 0, { tracks: oneDiag.tracks, hasFaixas: oneDiag.text.indexOf('1 de áudio') >= 0, hasEstereo: oneDiag.text.indexOf('estéreo (2 ch)') >= 0 });
+  check('canal com 1 faixa estereo mostra Faixas 1 de audio / 1 de legenda e Audio estereo (2 ch) no diagnostico', !oneDiag.hidden && oneDiag.tracks === 1 && oneDiag.text.indexOf('Tracks1 audio • 1 subtitle') >= 0 && oneDiag.text.indexOf('AACL • 128 kbps • stereo (2 ch) • pt') >= 0, { tracks: oneDiag.tracks, hasFaixas: oneDiag.text.indexOf('1 audio') >= 0, hasEstereo: oneDiag.text.indexOf('stereo (2 ch)') >= 0 });
   await press('back');
   await sleep(180);
   await press('right'); // Favoritar
@@ -1357,7 +1377,7 @@ try {
   await waitFor("__famelack.state.list.q === '128' && document.querySelectorAll('#ch-grid .ch-card').length", 5000, 'filtro radio 128k');
   await sleep(250);
   const rf1 = await ev("(function(){ var L=__famelack.state.list; return {q:L.q, view:L.view.length, total:L.channels.length, all128:L.view.every(function(c){return FL.api.radioBitrate(c)>=128;}), badges: document.querySelectorAll('#ch-grid .card-meta .q').length, sub: document.getElementById('view-sub').textContent, fid: FL.nav.currentFid(), active: document.querySelector('[data-fid=\"lf-128\"]').classList.contains('active')}; })()");
-  check('filtro 128k+ reduz a lista de radio, todos com bitrate >= 128 e foco no chip', rf1.q === '128' && rf1.view < rf1.total && rf1.view > 0 && rf1.all128 && rf1.badges >= 1 && rf1.sub.indexOf(' de ') >= 0 && rf1.fid === 'lf-128' && rf1.active, rf1);
+  check('filtro 128k+ reduz a lista de radio, todos com bitrate >= 128 e foco no chip', rf1.q === '128' && rf1.view < rf1.total && rf1.view > 0 && rf1.all128 && rf1.badges >= 1 && rf1.sub.indexOf(' of ') >= 0 && rf1.fid === 'lf-128' && rf1.active, rf1);
   await focusSel('[data-fid="ls-bitrate"]');
   await press('enter');
   await sleep(300);
@@ -1472,7 +1492,7 @@ try {
   await press('enter');
   await sleep(250);
   const c1 = await ev("({dialog: __famelack.state.dialog, title: document.querySelector('#dialog-root h2').textContent, fid: FL.nav.currentFid()})");
-  check('Limpar favoritos pede confirmacao com foco em Cancelar', c1.dialog === 'confirm' && c1.title.indexOf('Limpar favoritos') >= 0 && c1.fid === 'dlg-cancel', c1);
+  check('Limpar favoritos pede confirmacao com foco em Cancelar', c1.dialog === 'confirm' && c1.title.indexOf('Clear favorites') >= 0 && c1.fid === 'dlg-cancel', c1);
   await press('back');
   await sleep(250);
   const c2 = await ev("({dialog: __famelack.state.dialog, favs: FL.store.favorites('tv').length, fid: FL.nav.currentFid()})");
@@ -1484,7 +1504,7 @@ try {
   await press('enter');
   await sleep(300);
   const c3 = await ev("({dialog: __famelack.state.dialog, favs: FL.store.favorites('tv').length, recents: FL.store.recent('tv').length, last: localStorage.getItem('fl:v1:lastsource'), toast: document.getElementById('app-toast').textContent, fid: FL.nav.currentFid()})");
-  check('confirmar limpa favoritos, recentes e ultima fonte e mostra toast', !c3.dialog && c3.favs === 0 && c3.recents === 0 && c3.last === null && c3.toast.indexOf('apagados') >= 0 && c3.fid === 'set-clearFav', c3);
+  check('confirmar limpa favoritos, recentes e ultima fonte e mostra toast', !c3.dialog && c3.favs === 0 && c3.recents === 0 && c3.last === null && c3.toast.indexOf('Favorites and history cleared') >= 0 && c3.fid === 'set-clearFav', c3);
 
   // limpar cache
   await ev("localStorage.setItem('flcache:v1:fake-test', '{\"t\":1,\"d\":{}}'); localStorage.setItem('flyt:v1:preferred', '{\"host\":\"x\"}'); true");
@@ -1495,10 +1515,10 @@ try {
   await press('enter');
   await sleep(300);
   const c4 = await ev("({dialog: __famelack.state.dialog, fake: localStorage.getItem('flcache:v1:fake-test'), ytPref: localStorage.getItem('flyt:v1:preferred'), ytStatePref: FL.yt._state().preferred, toast: document.getElementById('app-toast').textContent, fid: FL.nav.currentFid()})");
-  check('limpar cache apaga flcache/flyt e mostra toast sem sair de Ajustes', !c4.dialog && c4.fake === null && c4.ytPref === null && c4.ytStatePref === '' && c4.toast.indexOf('Cache limpo') >= 0 && c4.fid === 'set-clearCache', c4);
+  check('limpar cache apaga flcache/flyt e mostra toast sem sair de Ajustes', !c4.dialog && c4.fake === null && c4.ytPref === null && c4.ytStatePref === '' && c4.toast.indexOf('Cache cleared') >= 0 && c4.fid === 'set-clearCache', c4);
 
   // restaurar padroes
-  await ev("FL.settings.set('bufferPreset', 'rapido'); FL.settings.set('animations', false); true");
+  await ev("FL.settings.set('language', 'pt'); FL.settings.set('bufferPreset', 'rapido'); FL.settings.set('animations', false); true");
   await sleep(150);
   await focusSel('[data-fid="set-resetSettings"]');
   await press('enter');
@@ -1506,11 +1526,11 @@ try {
   await press('right');
   await press('enter');
   await sleep(300);
-  const c5 = await ev("({preset: FL.settings.get('bufferPreset'), play: FL_CONFIG.bufferPlaySec, resume: FL_CONFIG.bufferResumeSec, anim: FL.settings.get('animations'), noAnim: document.documentElement.classList.contains('no-anim'), saved: localStorage.getItem('fl:v1:settings'), toast: document.getElementById('app-toast').textContent, fid: FL.nav.currentFid()})");
-  check('Restaurar ajustes padrao volta buffer/animacoes/FL_CONFIG e remove o storage', c5.preset === 'padrao' && c5.play === 4 && c5.resume === 10 && c5.anim === true && !c5.noAnim && c5.saved === null && c5.toast.indexOf('restaurados') >= 0 && c5.fid === 'set-resetSettings', c5);
+  const c5 = await ev("({preset: FL.settings.get('bufferPreset'), play: FL_CONFIG.bufferPlaySec, resume: FL_CONFIG.bufferResumeSec, anim: FL.settings.get('animations'), noAnim: document.documentElement.classList.contains('no-anim'), saved: localStorage.getItem('fl:v1:settings'), toast: document.getElementById('app-toast').textContent, fid: FL.nav.currentFid(), lang: FL.i18n.get(), htmlLang: document.documentElement.lang, title: document.getElementById('view-title').textContent, sideHome: document.querySelector('[data-fid=\"nav-home\"] span').textContent})");
+  check('Restaurar ajustes padrao volta buffer/animacoes/idioma (ingles)/FL_CONFIG e remove o storage', c5.preset === 'padrao' && c5.play === 4 && c5.resume === 10 && c5.anim === true && !c5.noAnim && c5.saved === null && c5.lang === 'en' && c5.htmlLang === 'en' && c5.title === 'Settings' && c5.sideHome === 'Home' && c5.toast.indexOf('Settings restored') >= 0 && c5.fid === 'set-resetSettings', c5);
 
   // apagar tudo
-  await ev("(function(){ var ch={id:'wipe-test', name:'Canal Wipe', country:'br', languages:[], streams:['https://cdn.example/wipe.m3u8'], youtube:[], geo:false}; FL.store.toggleFavorite('tv', ch); localStorage.setItem('flcache:v1:fake-wipe', '{}'); localStorage.setItem('flyt:v1:instances', '{}'); FL.settings.set('bufferPreset', 'folgado'); return true; })()");
+  await ev("(function(){ var ch={id:'wipe-test', name:'Canal Wipe', country:'br', languages:[], streams:['https://cdn.example/wipe.m3u8'], youtube:[], geo:false}; FL.store.toggleFavorite('tv', ch); localStorage.setItem('flcache:v1:fake-wipe', '{}'); localStorage.setItem('flyt:v1:instances', '{}'); FL.settings.set('language', 'es'); FL.settings.set('bufferPreset', 'folgado'); return true; })()");
   await sleep(150);
   await focusSel('[data-fid="set-wipeAll"]');
   await press('enter');
@@ -1518,8 +1538,8 @@ try {
   await press('right');
   await press('enter');
   await sleep(320);
-  const c6 = await ev("({dialog: __famelack.state.dialog, favs: FL.store.favorites('tv').length, fake: localStorage.getItem('flcache:v1:fake-wipe'), ytInst: localStorage.getItem('flyt:v1:instances'), saved: localStorage.getItem('fl:v1:settings'), preset: FL.settings.get('bufferPreset'), toast: document.getElementById('app-toast').textContent, fid: FL.nav.currentFid()})");
-  check('Apagar todos os dados remove favoritos, cache, caches do YouTube e ajustes', !c6.dialog && c6.favs === 0 && c6.fake === null && c6.ytInst === null && c6.saved === null && c6.preset === 'padrao' && c6.toast.indexOf('apagados') >= 0 && c6.fid === 'set-wipeAll', c6);
+  const c6 = await ev("({dialog: __famelack.state.dialog, favs: FL.store.favorites('tv').length, fake: localStorage.getItem('flcache:v1:fake-wipe'), ytInst: localStorage.getItem('flyt:v1:instances'), saved: localStorage.getItem('fl:v1:settings'), preset: FL.settings.get('bufferPreset'), toast: document.getElementById('app-toast').textContent, fid: FL.nav.currentFid(), lang: FL.i18n.get(), htmlLang: document.documentElement.lang, sideHome: document.querySelector('[data-fid=\"nav-home\"] span').textContent})");
+  check('Apagar todos os dados remove favoritos, cache, caches do YouTube e ajustes e volta ao ingles', !c6.dialog && c6.favs === 0 && c6.fake === null && c6.ytInst === null && c6.saved === null && c6.preset === 'padrao' && c6.lang === 'en' && c6.htmlLang === 'en' && c6.sideHome === 'Home' && c6.toast.indexOf('All data erased') >= 0 && c6.fid === 'set-wipeAll', c6);
   await shot('27-settings-dados');
 
   /* ---------- boot limpo: carregamento lazy de logos/qualidade (TV) e radio ---------- */

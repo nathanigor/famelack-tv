@@ -19,4 +19,5 @@
     ytResolver: true,
     ytEmbedHelper: ''
   };
+  window.FL_VERSION = '1.13.0';
 })();

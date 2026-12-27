@@ -6,9 +6,9 @@
   var KEY = 'fl:v1:settings';
 
   var BUFFERS = {
-    rapido: { play: 2, resume: 6, label: 'Rápido (2 s / 6 s)' },
-    padrao: { play: 4, resume: 10, label: 'Padrão (4 s / 10 s)' },
-    folgado: { play: 6, resume: 15, label: 'Folgado (6 s / 15 s)' }
+    rapido: { play: 2, resume: 6, get label() { return FL.i18n.t('buffer.rapido'); } },
+    padrao: { play: 4, resume: 10, get label() { return FL.i18n.t('buffer.padrao'); } },
+    folgado: { play: 6, resume: 15, get label() { return FL.i18n.t('buffer.folgado'); } }
   };
   var BUFFER_OPTS = ['rapido', 'padrao', 'folgado'];
   var TUNE_OPTS = [8, 15, 25];
@@ -16,9 +16,9 @@
   // Perfis de conexao (v1.11.0): aplicam buffer + tempo de sintonia + watchdog de uma vez.
   // 'personalizado' e derivado quando o usuario altera um dos tres controles individualmente.
   var CONN_PROFILES = {
-    equilibrado: { bufferPreset: 'padrao', tuneSec: 15, watchdogSec: 9, label: 'Equilibrado (padrão)' },
-    rapido: { bufferPreset: 'rapido', tuneSec: 8, watchdogSec: 6, label: 'Conexão rápida' },
-    estavel: { bufferPreset: 'folgado', tuneSec: 15, watchdogSec: 6, label: 'Conexão instável' }
+    equilibrado: { bufferPreset: 'padrao', tuneSec: 15, watchdogSec: 9, get label() { return FL.i18n.t('conn.equilibrado'); } },
+    rapido: { bufferPreset: 'rapido', tuneSec: 8, watchdogSec: 6, get label() { return FL.i18n.t('conn.rapido'); } },
+    estavel: { bufferPreset: 'folgado', tuneSec: 15, watchdogSec: 6, get label() { return FL.i18n.t('conn.estavel'); } }
   };
   var CONN_OPTS = ['equilibrado', 'rapido', 'estavel'];
   var SLEEP_OPTS = [0, 15, 30, 45, 60, 90];
@@ -44,6 +44,7 @@
       w = (WATCH_OPTS.indexOf(s) >= 0) ? s : Math.max(3, Math.min(60, s));
     }
     return {
+      language: 'en',              // en (padrao), pt ou es
       preferQuality: false,
       connProfile: 'equilibrado',
       bufferPreset: 'padrao',
@@ -76,6 +77,7 @@
   function sanitize(raw) {
     var out = {};
     if (!raw || typeof raw !== 'object') return out;
+    if (FL.i18n && FL.i18n.isValid(raw.language)) out.language = raw.language;
     if (typeof raw.preferQuality === 'boolean') out.preferQuality = raw.preferQuality;
     if (raw.connProfile === 'personalizado' || CONN_OPTS.indexOf(raw.connProfile) >= 0) out.connProfile = raw.connProfile;
     if (BUFFERS[raw.bufferPreset]) out.bufferPreset = raw.bufferPreset;
@@ -112,6 +114,7 @@
     try {
       var o = {
         v: 1,
+        language: values.language,
         preferQuality: values.preferQuality,
         connProfile: values.connProfile,
         bufferPreset: values.bufferPreset,
@@ -162,6 +165,8 @@
     }
     // Preferencias antigas (sem connProfile) ou alteradas por fora: deriva o perfil dos 3 controles.
     if (values.connProfile !== 'personalizado') values.connProfile = profileFor(values);
+    // Idioma ativo deve refletir o valor persistido antes de qualquer texto ser renderizado.
+    try { FL.i18n.set(values.language); } catch (e) {}
     // eco e animacoes sao independentes em runtime; nada a forcar aqui.
     applyClasses();
     ['watchdogSec', 'tuneSec', 'bufferPreset', 'ytResolver'].forEach(applyConfig);
@@ -176,6 +181,14 @@
 
   function set(key, val) {
     var old = values[key];
+    if (key === 'language') {
+      if (!FL.i18n || !FL.i18n.isValid(val)) return values.language;
+      values.language = val;
+      FL.i18n.set(val);
+      save();
+      notify('language');
+      return values.language;
+    }
     if (key === 'connProfile') {
       var prof = CONN_PROFILES[val];
       if (!prof) return values.connProfile;
@@ -228,6 +241,7 @@
     try { localStorage.removeItem(KEY); } catch (e) {}
     values = defaults();
     values.sleepMin = (FL.sleep && FL.sleep.isActive && FL.sleep.isActive()) ? FL.sleep.chosenMin() : 0;
+    try { FL.i18n.set(values.language); } catch (e) {}
     applyClasses();
     var cfg = window.FL_CONFIG = window.FL_CONFIG || {};
     var has = Object.prototype.hasOwnProperty;

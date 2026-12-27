@@ -10,6 +10,15 @@
   var MAX_PERSIST = 1300000;          // nao persiste arquivos grandes (all.json)
   var REQUEST_TIMEOUT = 20000;
 
+  // ISO 3166-1 alpha-2 -> alpha-3 para exibir o pais com 3 letras (ex.: BRA) e nao
+  // confundir com o codigo de idioma (pt, es, en). Inclui o alias "uk" do catalogo.
+  var ALPHA3 = {"ad":"AND","ae":"ARE","af":"AFG","ag":"ATG","ai":"AIA","al":"ALB","am":"ARM","ao":"AGO","aq":"ATA","ar":"ARG","as":"ASM","at":"AUT","au":"AUS","aw":"ABW","ax":"ALA","az":"AZE","ba":"BIH","bb":"BRB","bd":"BGD","be":"BEL","bf":"BFA","bg":"BGR","bh":"BHR","bi":"BDI","bj":"BEN","bl":"BLM","bm":"BMU","bn":"BRN","bo":"BOL","bq":"BES","br":"BRA","bs":"BHS","bt":"BTN","bv":"BVT","bw":"BWA","by":"BLR","bz":"BLZ","ca":"CAN","cc":"CCK","cd":"COD","cf":"CAF","cg":"COG","ch":"CHE","ci":"CIV","ck":"COK","cl":"CHL","cm":"CMR","cn":"CHN","co":"COL","cr":"CRI","cu":"CUB","cv":"CPV","cw":"CUW","cx":"CXR","cy":"CYP","cz":"CZE","de":"DEU","dj":"DJI","dk":"DNK","dm":"DMA","do":"DOM","dz":"DZA","ec":"ECU","ee":"EST","eg":"EGY","eh":"ESH","er":"ERI","es":"ESP","et":"ETH","fi":"FIN","fj":"FJI","fk":"FLK","fm":"FSM","fo":"FRO","fr":"FRA","ga":"GAB","gb":"GBR","gd":"GRD","ge":"GEO","gf":"GUF","gg":"GGY","gh":"GHA","gi":"GIB","gl":"GRL","gm":"GMB","gn":"GIN","gp":"GLP","gq":"GNQ","gr":"GRC","gs":"SGS","gt":"GTM","gu":"GUM","gw":"GNB","gy":"GUY","hk":"HKG","hm":"HMD","hn":"HND","hr":"HRV","ht":"HTI","hu":"HUN","id":"IDN","ie":"IRL","il":"ISR","im":"IMN","in":"IND","io":"IOT","iq":"IRQ","ir":"IRN","is":"ISL","it":"ITA","je":"JEY","jm":"JAM","jo":"JOR","jp":"JPN","ke":"KEN","kg":"KGZ","kh":"KHM","ki":"KIR","km":"COM","kn":"KNA","kp":"PRK","kr":"KOR","kw":"KWT","ky":"CYM","kz":"KAZ","la":"LAO","lb":"LBN","lc":"LCA","li":"LIE","lk":"LKA","lr":"LBR","ls":"LSO","lt":"LTU","lu":"LUX","lv":"LVA","ly":"LBY","ma":"MAR","mc":"MCO","md":"MDA","me":"MNE","mf":"MAF","mg":"MDG","mh":"MHL","mk":"MKD","ml":"MLI","mm":"MMR","mn":"MNG","mo":"MAC","mp":"MNP","mq":"MTQ","mr":"MRT","ms":"MSR","mt":"MLT","mu":"MUS","mv":"MDV","mw":"MWI","mx":"MEX","my":"MYS","mz":"MOZ","na":"NAM","nc":"NCL","ne":"NER","nf":"NFK","ng":"NGA","ni":"NIC","nl":"NLD","no":"NOR","np":"NPL","nr":"NRU","nu":"NIU","nz":"NZL","om":"OMN","pa":"PAN","pe":"PER","pf":"PYF","pg":"PNG","ph":"PHL","pk":"PAK","pl":"POL","pm":"SPM","pn":"PCN","pr":"PRI","ps":"PSE","pt":"PRT","pw":"PLW","py":"PRY","qa":"QAT","re":"REU","ro":"ROU","rs":"SRB","ru":"RUS","rw":"RWA","sa":"SAU","sb":"SLB","sc":"SYC","sd":"SDN","se":"SWE","sg":"SGP","sh":"SHN","si":"SVN","sj":"SJM","sk":"SVK","sl":"SLE","sm":"SMR","sn":"SEN","so":"SOM","sr":"SUR","ss":"SSD","st":"STP","sv":"SLV","sx":"SXM","sy":"SYR","sz":"SWZ","tc":"TCA","td":"TCD","tf":"ATF","tg":"TGO","th":"THA","tj":"TJK","tk":"TKL","tl":"TLS","tm":"TKM","tn":"TUN","to":"TON","tr":"TUR","tt":"TTO","tv":"TUV","tw":"TWN","tz":"TZA","ua":"UKR","ug":"UGA","uk":"GBR","um":"UMI","us":"USA","uy":"URY","uz":"UZB","va":"VAT","vc":"VCT","ve":"VEN","vg":"VGB","vi":"VIR","vn":"VNM","vu":"VUT","wf":"WLF","ws":"WSM","xk":"XKX","ye":"YEM","yt":"MYT","za":"ZAF","zm":"ZMB","zw":"ZWE"};
+  function countryCode3(code) {
+    var cc = String(code || '').toLowerCase();
+    if (!cc) return '';
+    return ALPHA3[cc] || cc.toUpperCase();
+  }
+
   var mem = {};        // path -> { t, data }
   var memKeys = [];    // ordem de insercao para o LRU do cache em memoria
   var MEM_MAX = 24;    // maximo de respostas cruas retidas em memoria por sessao
@@ -18,11 +27,19 @@
   var normAllPromise = {};
   var normEnabled = {}; // mode -> { key, list } cache da filtragem por youtubeEnabled()
   var regionNames = null;
-  try {
-    regionNames = new Intl.DisplayNames(['pt-BR'], { type: 'region' });
-  } catch (e) {
-    regionNames = null;
+  var regionLang = '';
+  function ensureRegionNames() {
+    var lang = (FL.i18n && FL.i18n.get) ? FL.i18n.get() : 'en';
+    if (regionLang === lang && regionNames) return;
+    regionLang = lang;
+    try {
+      var loc = (FL.i18n && FL.i18n.locale) ? FL.i18n.locale() : 'en-US';
+      regionNames = new Intl.DisplayNames([loc], { type: 'region' });
+    } catch (e) {
+      regionNames = null;
+    }
   }
+  ensureRegionNames();
 
   /* ------------------------------------------------------------------ texto */
 
@@ -38,6 +55,7 @@
   function countryName(code, fallback) {
     var cc = String(code || '').toUpperCase();
     if (!cc) return fallback || '';
+    ensureRegionNames();
     var name = '';
     if (regionNames) {
       try { name = regionNames.of(cc) || ''; } catch (e) { name = ''; }
@@ -137,7 +155,7 @@
     streams = uniq(streams);
     youtube = uniq(youtube).map(normalizeYoutube).filter(Boolean);
 
-    var name = String(raw.name == null ? '' : raw.name).trim() || 'Sem nome';
+    var name = String(raw.name == null ? '' : raw.name).trim() || FL.i18n.t('channel.unnamed');
     var id = raw.nanoid ? String(raw.nanoid) : 'x' + hashText(name + '|' + (raw.country || ''));
     return {
       id: id,
@@ -199,6 +217,7 @@
     normAllPromise = {};
     normEnabled = {};
     regionNames = null;
+    regionLang = '';
   }
 
   /* ---------------------------------------------------------------- fetch */
@@ -243,7 +262,7 @@
           memPut(path, cached);
           resolve(cached.data);
         } else {
-          reject(new Error('Tempo esgotado'));
+          reject(new Error(FL.i18n.t('err.timeout')));
         }
       }, timeout);
 
@@ -287,73 +306,79 @@
 
   var CATEGORIES = {
     tv: [
-      { id: 'all', label: 'Todos os canais', icon: 'tv' },
-      { id: 'news', label: 'Notícias', icon: 'news' },
-      { id: 'sports', label: 'Esportes', icon: 'trophy' },
-      { id: 'movies', label: 'Filmes', icon: 'film' },
-      { id: 'series', label: 'Séries', icon: 'film' },
-      { id: 'kids', label: 'Infantil', icon: 'smile' },
-      { id: 'animation', label: 'Animação', icon: 'smile' },
-      { id: 'entertainment', label: 'Entretenimento', icon: 'star' },
-      { id: 'music', label: 'Música', icon: 'music' },
-      { id: 'documentary', label: 'Documentários', icon: 'book' },
-      { id: 'general', label: 'Generalistas', icon: 'tv' },
-      { id: 'religious', label: 'Religiosos', icon: 'sun' },
-      { id: 'lifestyle', label: 'Estilo de vida', icon: 'heart' },
-      { id: 'cooking', label: 'Culinária', icon: 'cup' },
-      { id: 'travel', label: 'Viagem', icon: 'compass' },
-      { id: 'outdoor', label: 'Ar livre', icon: 'compass' },
-      { id: 'culture', label: 'Cultura', icon: 'book' },
-      { id: 'education', label: 'Educação', icon: 'book' },
-      { id: 'science', label: 'Ciência', icon: 'book' },
-      { id: 'family', label: 'Família', icon: 'heart' },
-      { id: 'comedy', label: 'Comédia', icon: 'smile' },
-      { id: 'classic', label: 'Clássicos', icon: 'film' },
-      { id: 'business', label: 'Negócios', icon: 'briefcase' },
-      { id: 'auto', label: 'Automóveis', icon: 'car' },
-      { id: 'weather', label: 'Clima', icon: 'sun' },
-      { id: 'legislative', label: 'Legislativo', icon: 'briefcase' },
-      { id: 'shop', label: 'Compras', icon: 'bag' },
-      { id: 'top-news', label: 'Manchetes', icon: 'news' },
-      { id: 'relax', label: 'Relaxamento', icon: 'heart' },
-      { id: 'show', label: 'Programas', icon: 'star' }
+      { id: 'all', icon: 'tv' },
+      { id: 'news', icon: 'news' },
+      { id: 'sports', icon: 'trophy' },
+      { id: 'movies', icon: 'film' },
+      { id: 'series', icon: 'film' },
+      { id: 'kids', icon: 'smile' },
+      { id: 'animation', icon: 'smile' },
+      { id: 'entertainment', icon: 'star' },
+      { id: 'music', icon: 'music' },
+      { id: 'documentary', icon: 'book' },
+      { id: 'general', icon: 'tv' },
+      { id: 'religious', icon: 'sun' },
+      { id: 'lifestyle', icon: 'heart' },
+      { id: 'cooking', icon: 'cup' },
+      { id: 'travel', icon: 'compass' },
+      { id: 'outdoor', icon: 'compass' },
+      { id: 'culture', icon: 'book' },
+      { id: 'education', icon: 'book' },
+      { id: 'science', icon: 'book' },
+      { id: 'family', icon: 'heart' },
+      { id: 'comedy', icon: 'smile' },
+      { id: 'classic', icon: 'film' },
+      { id: 'business', icon: 'briefcase' },
+      { id: 'auto', icon: 'car' },
+      { id: 'weather', icon: 'sun' },
+      { id: 'legislative', icon: 'briefcase' },
+      { id: 'shop', icon: 'bag' },
+      { id: 'top-news', icon: 'news' },
+      { id: 'relax', icon: 'heart' },
+      { id: 'show', icon: 'star' }
     ],
     radio: [
-      { id: 'all', label: 'Todas as rádios', icon: 'radio' },
-      { id: 'news', label: 'Notícias', icon: 'news' },
-      { id: 'talk', label: 'Conversa', icon: 'chat' },
-      { id: 'sports', label: 'Esportes', icon: 'trophy' },
-      { id: 'politics', label: 'Política', icon: 'news' },
-      { id: 'hits', label: 'Hits', icon: 'music' },
-      { id: 'pop', label: 'Pop', icon: 'music' },
-      { id: 'rock', label: 'Rock', icon: 'music' },
-      { id: 'hip-hop', label: 'Hip-hop', icon: 'music' },
-      { id: 'soul', label: 'Soul', icon: 'music' },
-      { id: 'electronic', label: 'Eletrônica', icon: 'music' },
-      { id: 'country', label: 'Country', icon: 'music' },
-      { id: 'latin', label: 'Latina', icon: 'music' },
-      { id: 'metal', label: 'Metal', icon: 'music' },
-      { id: 'indie', label: 'Indie', icon: 'music' },
-      { id: 'jazz', label: 'Jazz', icon: 'music' },
-      { id: 'blues', label: 'Blues', icon: 'music' },
-      { id: 'classical', label: 'Clássica', icon: 'music' },
-      { id: 'reggae', label: 'Reggae', icon: 'music' },
-      { id: 'folk', label: 'Folk', icon: 'music' },
-      { id: 'schlager', label: 'Schlager', icon: 'music' },
-      { id: '70s', label: 'Anos 70', icon: 'music' },
-      { id: '80s', label: 'Anos 80', icon: 'music' },
-      { id: '90s', label: 'Anos 90', icon: 'music' },
-      { id: 'oldies', label: 'Oldies', icon: 'music' },
-      { id: 'chill', label: 'Chill', icon: 'music' },
-      { id: 'easy-listening', label: 'Easy listening', icon: 'music' },
-      { id: 'christmas', label: 'Natal', icon: 'star' },
-      { id: 'lgbtq', label: 'LGBTQ+', icon: 'heart' },
-      { id: 'religious', label: 'Religiosas', icon: 'sun' }
+      { id: 'all', icon: 'radio' },
+      { id: 'news', icon: 'news' },
+      { id: 'talk', icon: 'chat' },
+      { id: 'sports', icon: 'trophy' },
+      { id: 'politics', icon: 'news' },
+      { id: 'hits', icon: 'music' },
+      { id: 'pop', icon: 'music' },
+      { id: 'rock', icon: 'music' },
+      { id: 'hip-hop', icon: 'music' },
+      { id: 'soul', icon: 'music' },
+      { id: 'electronic', icon: 'music' },
+      { id: 'country', icon: 'music' },
+      { id: 'latin', icon: 'music' },
+      { id: 'metal', icon: 'music' },
+      { id: 'indie', icon: 'music' },
+      { id: 'jazz', icon: 'music' },
+      { id: 'blues', icon: 'music' },
+      { id: 'classical', icon: 'music' },
+      { id: 'reggae', icon: 'music' },
+      { id: 'folk', icon: 'music' },
+      { id: 'schlager', icon: 'music' },
+      { id: '70s', icon: 'music' },
+      { id: '80s', icon: 'music' },
+      { id: '90s', icon: 'music' },
+      { id: 'oldies', icon: 'music' },
+      { id: 'chill', icon: 'music' },
+      { id: 'easy-listening', icon: 'music' },
+      { id: 'christmas', icon: 'star' },
+      { id: 'lgbtq', icon: 'heart' },
+      { id: 'religious', icon: 'sun' }
     ]
   };
 
   function getCategories(mode) {
-    return CATEGORIES[mode] || CATEGORIES.tv;
+    var m = CATEGORIES[mode] ? mode : 'tv';
+    var src = CATEGORIES[m];
+    var out = [];
+    for (var i = 0; i < src.length; i++) {
+      out.push({ id: src[i].id, icon: src[i].icon, label: FL.i18n.t('cat.' + m + '.' + src[i].id) });
+    }
+    return out;
   }
 
   /* ------------------------------------------------------------------ API */
@@ -369,7 +394,7 @@
           out.push({ code: code.toLowerCase(), name: countryName(code, m.country), count: count });
         }
       });
-      out.sort(function (a, b) { return a.name.localeCompare(b.name, 'pt-BR'); });
+      out.sort(function (a, b) { return a.name.localeCompare(b.name, FL.i18n.locale()); });
       return out;
     });
   }
@@ -437,7 +462,7 @@
         if (name.indexOf(q) === 0) starts.push(ch);
         else contains.push(ch);
       }
-      function byName(a, b) { return a.name.localeCompare(b.name, 'pt-BR'); }
+      function byName(a, b) { return a.name.localeCompare(b.name, FL.i18n.locale()); }
       starts.sort(byName);
       contains.sort(byName);
       return starts.concat(contains).slice(0, 200);
@@ -568,6 +593,7 @@
     isChannelEnabled: isChannelEnabled,
     fold: fold,
     countryName: countryName,
+    countryCode3: countryCode3,
     getCategories: getCategories,
     getCountries: getCountries,
     getChannelsByCountry: getChannelsByCountry,

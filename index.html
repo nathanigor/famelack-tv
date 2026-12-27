@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=1920, height=1080, initial-scale=1.0, user-scalable=no">
@@ -19,54 +19,54 @@
         </div>
       </div>
 
-      <div id="mode-switch" role="tablist" aria-label="Modo">
+      <div id="mode-switch" role="tablist" aria-label="Mode" data-i18n-aria="aria.mode">
         <button type="button" class="mode-btn" data-focusable data-fid="mode-tv" data-action="mode" data-mode="tv">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="7" width="20" height="13" rx="2"/><polyline points="17 2 12 7 7 2"/></svg>
-          <span>TV ao vivo</span>
+          <span data-i18n="mode.tv">Live TV</span>
         </button>
         <button type="button" class="mode-btn" data-focusable data-fid="mode-radio" data-action="mode" data-mode="radio">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="2.2"/><path d="M16.24 7.76a6 6 0 0 1 0 8.49M7.76 16.24a6 6 0 0 1 0-8.49M19.07 4.93a10 10 0 0 1 0 14.14M4.93 19.07a10 10 0 0 1 0-14.14"/></svg>
-          <span>Rádio</span>
+          <span data-i18n="mode.radio">Radio</span>
         </button>
       </div>
 
-      <nav id="side-nav" aria-label="Navegação">
+      <nav id="side-nav" aria-label="Navigation" data-i18n-aria="aria.navigation">
         <button type="button" class="nav-item" data-focusable data-fid="nav-home" data-action="nav" data-nav="home">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg>
-          <span>Início</span>
+          <span data-i18n="nav.home">Home</span>
         </button>
         <button type="button" class="nav-item" data-focusable data-fid="nav-categories" data-action="nav" data-nav="categories">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg>
-          <span>Categorias</span>
+          <span data-i18n="nav.categories">Categories</span>
         </button>
         <button type="button" class="nav-item" data-focusable data-fid="nav-countries" data-action="nav" data-nav="countries">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><path d="M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>
-          <span>Países</span>
+          <span data-i18n="nav.countries">Countries</span>
         </button>
         <button type="button" class="nav-item" data-focusable data-fid="nav-favorites" data-action="nav" data-nav="favorites">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17.4 6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>
-          <span>Favoritos</span>
+          <span data-i18n="nav.favorites">Favorites</span>
         </button>
         <button type="button" class="nav-item" data-focusable data-fid="nav-search" data-action="nav" data-nav="search">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>
-          <span>Buscar</span>
+          <span data-i18n="nav.search">Search</span>
         </button>
         <button type="button" class="nav-item" data-focusable data-fid="nav-settings" data-action="nav" data-nav="settings">
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.9l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.9-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.9.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.9 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.9l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.9.3h.1a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.9-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.9v.1a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
-          <span>Ajustes</span>
+          <span data-i18n="nav.settings">Settings</span>
         </button>
       </nav>
 
       <div id="side-foot">
-        <span>Famelack TV 1.12.0</span>
-        <span>Dados públicos de famelack.com</span>
+        <span>Famelack TV 1.13.0</span>
+        <span data-i18n="side.data">Public data from famelack.com</span>
       </div>
     </aside>
 
     <main id="main">
       <header id="topbar">
         <div class="topbar-left">
-          <h1 id="view-title">Início</h1>
+          <h1 id="view-title">Home</h1>
           <p id="view-sub"></p>
         </div>
         <div id="topbar-right"></div>
@@ -81,8 +81,8 @@
     <div id="pl-ui">
       <div id="pl-top">
         <div class="pl-badges">
-          <span class="pl-live"><i></i>AO VIVO</span>
-          <span id="pl-fav" class="pl-fav hidden">★ Favorito</span>
+          <span class="pl-live"><i></i><span data-i18n="pl.live">LIVE</span></span>
+          <span id="pl-fav" class="pl-fav hidden" data-i18n="pl.favBadge">★ Favorite</span>
         </div>
         <div id="pl-title"></div>
         <div id="pl-sub"></div>
@@ -98,9 +98,9 @@
           <div id="pl-err-title" class="pl-err-title"></div>
           <div id="pl-err-text" class="pl-err-text"></div>
           <div class="pl-err-actions">
-            <button type="button" class="pl-btn primary" id="pl-btn-retry">Tentar novamente</button>
-            <button type="button" class="pl-btn" id="pl-btn-sources">Fontes</button>
-            <button type="button" class="pl-btn" id="pl-btn-back">Voltar</button>
+            <button type="button" class="pl-btn primary" id="pl-btn-retry" data-i18n="pl.retry">Try again</button>
+            <button type="button" class="pl-btn" id="pl-btn-sources" data-i18n="pl.sourcesBtn">Sources</button>
+            <button type="button" class="pl-btn" id="pl-btn-back" data-i18n="pl.back">Back</button>
           </div>
         </div>
       </div>
@@ -109,27 +109,27 @@
           <div id="pl-actions">
             <div class="pl-act" id="pl-act-src">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h10"/><circle cx="18" cy="18" r="2"/></svg>
-              <span>Fontes</span>
+              <span data-i18n="pl.act.sources">Sources</span>
             </div>
             <div class="pl-act" id="pl-act-fav">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17.4 6.4 20l1.2-6.2L3 9.5l6.3-.8z"/></svg>
-              <span id="pl-act-fav-label">Favoritar</span>
+              <span id="pl-act-fav-label" data-i18n="pl.act.fav">Favorite</span>
             </div>
             <div class="pl-act" id="pl-act-sleep">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z"/></svg>
-              <span id="pl-act-sleep-label">Dormir</span>
+              <span id="pl-act-sleep-label" data-i18n="pl.act.sleep">Sleep</span>
             </div>
             <div class="pl-act hidden" id="pl-act-audio">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16 9a4 4 0 0 1 0 6"/><path d="M18.5 6.5a7.5 7.5 0 0 1 0 11"/></svg>
-              <span>Áudio</span>
+              <span data-i18n="pl.act.audio">Audio</span>
             </div>
             <div class="pl-act hidden" id="pl-act-sub">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 12h3M14 12h3M7 15.5h2M15 15.5h2"/></svg>
-              <span>Legenda</span>
+              <span data-i18n="pl.act.sub">Subtitles</span>
             </div>
             <div class="pl-act" id="pl-act-info">
               <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg>
-              <span>Info</span>
+              <span data-i18n="pl.act.info">Info</span>
             </div>
           </div>
           <div id="pl-hints"></div>
@@ -144,30 +144,30 @@
       <div id="pl-diag" class="hidden"></div>
       <div id="pl-sources" class="hidden">
         <div class="pl-src-panel">
-          <div class="pl-src-title">Fontes de <span id="pl-src-chan"></span></div>
+          <div class="pl-src-title"><span data-i18n="pl.sources.title">Sources for</span> <span id="pl-src-chan"></span></div>
           <div id="pl-src-list"></div>
-          <div class="pl-src-hint">Qualidade = catálogo (referência) &nbsp;·&nbsp; ▲▼ escolher &nbsp;·&nbsp; OK trocar &nbsp;·&nbsp; Voltar fechar</div>
+          <div class="pl-src-hint" data-i18n="pl.sources.hint">Quality = catalog (reference) · ▲▼ choose · OK switch · Back close</div>
         </div>
       </div>
       <div id="pl-sleep" class="hidden">
         <div class="pl-pick-panel">
-          <div class="pl-src-title">Timer de sono</div>
+          <div class="pl-src-title" data-i18n="pl.sleep.title">Sleep timer</div>
           <div id="pl-sleep-list"></div>
-          <div class="pl-src-hint">▲▼ escolher &nbsp;·&nbsp; OK confirmar &nbsp;·&nbsp; Voltar fechar</div>
+          <div class="pl-src-hint" data-i18n="pl.pick.hint">▲▼ choose · OK confirm · Back close</div>
         </div>
       </div>
       <div id="pl-audio" class="hidden">
         <div class="pl-pick-panel pl-audio-panel">
-          <div class="pl-src-title">Áudio de <span id="pl-audio-chan"></span></div>
+          <div class="pl-src-title"><span data-i18n="pl.audio.title">Audio for</span> <span id="pl-audio-chan"></span></div>
           <div id="pl-audio-list"></div>
-          <div class="pl-src-hint">▲▼ escolher &nbsp;·&nbsp; OK aplicar &nbsp;·&nbsp; Voltar fechar</div>
+          <div class="pl-src-hint" data-i18n="pl.audio.hint">▲▼ choose · OK apply · Back close</div>
         </div>
       </div>
       <div id="pl-subs" class="hidden">
         <div class="pl-pick-panel pl-subs-panel">
-          <div class="pl-src-title">Legendas de <span id="pl-subs-chan"></span></div>
+          <div class="pl-src-title"><span data-i18n="pl.subs.title">Subtitles for</span> <span id="pl-subs-chan"></span></div>
           <div id="pl-subs-list"></div>
-          <div class="pl-src-hint">▲▼ escolher &nbsp;·&nbsp; OK aplicar &nbsp;·&nbsp; Voltar fechar</div>
+          <div class="pl-src-hint" data-i18n="pl.subs.hint">▲▼ choose · OK apply · Back close</div>
         </div>
       </div>
     </div>
@@ -177,6 +177,7 @@
   <div id="dialog-root" class="hidden" aria-hidden="true"></div>
 
   <script src="js/config.js"></script>
+  <script src="js/i18n.js"></script>
   <script src="js/settings.js"></script>
   <script src="js/api.js"></script>
   <script src="js/store.js"></script>
