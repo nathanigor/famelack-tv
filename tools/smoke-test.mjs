@@ -483,11 +483,27 @@ try {
   await waitFor("__famelack.state.view === 'countries' && document.querySelector('#country-grid .country-card')", 12000, 'view paises');
   await sleep(250);
   const ctry1 = await ev("({cards: document.querySelectorAll('#country-grid .country-card').length, rendered: __famelack.state.countries && __famelack.state.countries.rendered, total: __famelack.state.countries && __famelack.state.countries.list.length, flagLazy: document.querySelector('#country-grid img.flag').getAttribute('loading') === 'lazy', flagAsync: document.querySelector('#country-grid img.flag').getAttribute('decoding') === 'async', fallbacks: Array.from(document.querySelectorAll('#country-grid .flag-fallback')).slice(0,10).map(function(e){return e.textContent;})})");
-  check('paises renderizam em blocos (40 iniciais) com bandeiras lazy e fallback de 3 letras', ctry1.cards === 40 && ctry1.rendered === 40 && ctry1.total > 150 && ctry1.flagLazy && ctry1.flagAsync && ctry1.fallbacks.length >= 1 && ctry1.fallbacks.every(function(c){ return /^[A-Z]{3}$/.test(c); }), ctry1);
+  check('paises preenchem a tela (80+ cards no 1080p) com bandeiras lazy e fallback de 3 letras', ctry1.cards === ctry1.rendered && ctry1.rendered >= 80 && ctry1.rendered < ctry1.total && ctry1.total > 150 && ctry1.flagLazy && ctry1.flagAsync && ctry1.fallbacks.length >= 1 && ctry1.fallbacks.every(function(c){ return /^[A-Z]{3}$/.test(c); }), ctry1);
   await ev("document.getElementById('content').scrollTop = 1e6; true");
-  await waitFor("__famelack.state.countries.rendered >= 80 && document.querySelectorAll('#country-grid .country-card').length >= 80", 4000, 'anexar bloco paises').catch(() => {});
+  const ctryNext = ctry1.rendered + 40;
+  await waitFor("__famelack.state.countries.rendered >= " + ctryNext + " && document.querySelectorAll('#country-grid .country-card').length >= " + ctryNext, 4000, 'anexar bloco paises').catch(() => {});
   const ctry2 = await ev("({cards: document.querySelectorAll('#country-grid .country-card').length, rendered: __famelack.state.countries.rendered})");
-  check('rolar paises anexa mais um bloco', ctry2.cards >= 80 && ctry2.rendered >= 80, ctry2);
+  check('rolar paises anexa mais um bloco', ctry2.cards === ctry2.rendered && ctry2.rendered >= ctryNext, ctry2);
+
+  // Em tela cheia alta (TV 1080p real), 40 cards cabem sem rolagem: a tela deve completar
+  // sozinha o primeiro bloco para o D-pad alcancar os proximos lotes.
+  await press('back');
+  await waitFor("__famelack.state.view === 'home'", 5000, 'home antes do teste de tela alta');
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1300, deviceScaleFactor: 1, mobile: false });
+  await sleep(250);
+  await ev("FL.nav.focus(document.querySelector('[data-fid=\"nav-countries\"]'), {scroll:false}); true");
+  await press('enter');
+  await waitFor("__famelack.state.view === 'countries' && document.querySelector('#country-grid .country-card')", 8000, 'view paises tela alta');
+  await sleep(300);
+  const ctryTall = await ev("({cards: document.querySelectorAll('#country-grid .country-card').length, rendered: __famelack.state.countries.rendered, total: __famelack.state.countries.list.length, clientHeight: document.getElementById('content').clientHeight, scrollHeight: document.getElementById('content').scrollHeight})");
+  check('tela alta: paises completam o primeiro bloco sozinhos para nao ficar sem rolagem', ctryTall.rendered > 40 && ctryTall.cards === ctryTall.rendered && ctryTall.rendered <= ctryTall.total && ctryTall.scrollHeight > ctryTall.clientHeight, ctryTall);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await sleep(250);
   await press('back');
   await waitFor("__famelack.state.view === 'home'", 5000, 'voltar de paises para home');
   await sleep(300);

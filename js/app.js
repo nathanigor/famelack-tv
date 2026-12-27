@@ -624,6 +624,35 @@
     return html;
   }
 
+  function appendCountriesChunk() {
+    var C = state.countries;
+    if (!C || C.mode !== state.mode || C.rendered >= C.list.length) return false;
+    var cg = $('country-grid');
+    if (!cg) return false;
+    var cf = C.rendered;
+    var ct = Math.min(C.list.length, cf + COUNTRIES_CHUNK);
+    cg.insertAdjacentHTML('beforeend', countryCardsHTML(C.list, cf, ct));
+    C.rendered = ct;
+    return true;
+  }
+
+  // Em telas altas (TV 1080p em tela cheia) os 40 primeiros cards cabem sem rolagem; sem isso
+  // nao haveria evento de scroll e o resto da lista nunca apareceria. Completa o primeiro bloco
+  // ate a grade ultrapassar a area visivel, para o D-pad sempre alcancar o proximo lote.
+  function fillCountriesViewport() {
+    var C = state.countries;
+    if (!C || state.view !== 'countries') return;
+    var guard = 0;
+    while (C.rendered < C.list.length && guard++ < 20) {
+      var cards = content.querySelectorAll('#country-grid .country-card');
+      if (!cards.length) break;
+      var last = cards[cards.length - 1].getBoundingClientRect();
+      var box = content.getBoundingClientRect();
+      if (last.bottom > box.bottom + 30) break;
+      if (!appendCountriesChunk()) break;
+    }
+  }
+
   function renderCountriesGrid(opts) {
     var C = state.countries;
     if (!C) return;
@@ -641,6 +670,7 @@
     C.rendered = count;
     content.innerHTML = '<div class="grid country-grid" id="country-grid">' + countryCardsHTML(list, 0, count) + '</div>';
     finishViewRender(opts, null);
+    fillCountriesViewport();
   }
 
   function renderCountries(opts) {
@@ -964,14 +994,7 @@
       return;
     }
     if (state.view === 'countries') {
-      var C = state.countries;
-      if (!C || C.mode !== state.mode || C.rendered >= C.list.length) return;
-      var cg = $('country-grid');
-      if (!cg) return;
-      var cf = C.rendered;
-      var ct = Math.min(C.list.length, cf + COUNTRIES_CHUNK);
-      cg.insertAdjacentHTML('beforeend', countryCardsHTML(C.list, cf, ct));
-      C.rendered = ct;
+      if (appendCountriesChunk()) fillCountriesViewport();
       return;
     }
     if (state.view === 'favorites') {

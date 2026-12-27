@@ -3,6 +3,18 @@
 All notable changes to Famelack TV (Unofficial) are documented in this file.
 This project follows [Semantic Versioning](https://semver.org/).
 
+## [1.13.1] - 2026-12-26
+
+### Fixed
+- Countries screen now auto-fills the initial grid until it extends past the viewport, so all available countries stay reachable on full-screen TVs where the first 40 cards fit without a scrollbar; scrolling and restore-from-history also keep loading the remaining chunks.
+
+### Tests
+- Added a smoke test that simulates a tall 1080p viewport and verifies the countries grid loads beyond the first chunk on its own.
+
+### Português
+- A tela **Países** agora completa automaticamente o bloco inicial até ultrapassar a área visível, garantindo que todos os países disponíveis fiquem alcançáveis em TVs de tela cheia (onde os 40 primeiros cards cabem sem barra de rolagem); a rolagem e o retorno pelo histórico continuam carregando os lotes restantes.
+- Teste de fumaça adicionado simulando uma viewport alta de 1080p para evitar regressão.
+
 ## [1.13.0] - 2026-12-26
 
 ### Added
